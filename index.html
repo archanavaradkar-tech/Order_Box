@@ -1,0 +1,3524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrderBox</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf8f2;
+    --surface: #ffffff;
+    --surface2: #f5ede0;
+    --border: #e8d9c5;
+    --accent: #0d9488;
+    --accent2: #0f766e;
+    --danger: #e55b5b;
+    --pending: #d97706;
+    --completed: #0d9488;
+    --text: #1c2b2a;
+    --muted: #8a9e9c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    box-shadow: 0 2px 16px rgba(13,148,136,0.08);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(13,148,136,0.15);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  .logo h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+  }
+
+  .logo h1 span { color: var(--accent); }
+
+  .header-meta {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.6;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 14px;
+  }
+
+  .header-meta strong {
+    color: var(--accent);
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.3px;
+  }
+
+  /* STATS */
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    justify-content: flex-start;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: box-shadow 0.2s, transform 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+
+  .stat:hover { box-shadow: 0 3px 10px rgba(13,148,136,0.10); transform: translateY(-1px); }
+
+  .stat-icon {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .stat-icon.total   { background: rgba(28,43,42,0.07); }
+  .stat-icon.pending { background: rgba(217,119,6,0.10); }
+  .stat-icon.completed { background: rgba(13,148,136,0.10); }
+  .stat-icon.today   { background: rgba(124,58,237,0.10); }
+
+  .stat-info { display: flex; flex-direction: column; gap: 1px; }
+
+  .stat-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .stat-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .stat-value.total { color: var(--text); }
+  .stat-value.pending { color: var(--pending); }
+  .stat-value.completed { color: var(--completed); }
+  .stat-value.today { color: #7c3aed; }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(13,148,136,0.07);
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: var(--accent);
+    color: #ffffff;
+    padding: 16px 24px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-header.edit-mode {
+    background: var(--accent2);
+  }
+
+  .card-body { padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card-body .full-width { grid-column: 1 / -1; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  input, select, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    padding: 10px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,255,71,0.08);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  select option { background: var(--surface); }
+
+  .btn {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    width: 100%;
+  }
+
+  .btn-primary:hover { background: #0f766e; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    width: 100%;
+  }
+
+  .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+
+  .btn-edit-save {
+    background: var(--accent2);
+    color: #ffffff;
+    width: 100%;
+  }
+
+  .btn-edit-save:hover { opacity: 0.9; }
+
+  /* TABLE PANEL */
+  .table-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(13,148,136,0.07);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .filter-row select {
+    padding: 6px 10px;
+    font-size: 11px;
+    width: auto;
+  }
+
+  .search-box {
+    padding: 6px 10px;
+    font-size: 11px;
+    width: 180px;
+  }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead tr {
+    background: #f0faf9;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  th:hover { color: var(--text); }
+
+  th .sort-icon { margin-left: 4px; opacity: 0.4; }
+  th.active .sort-icon { opacity: 1; color: var(--accent); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    animation: rowIn 0.3s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  tbody tr:hover { background: var(--surface2); }
+
+  td {
+    padding: 9px 12px;
+    vertical-align: middle;
+    line-height: 1.4;
+  }
+
+  .col-datetime { color: var(--muted); white-space: nowrap; }
+  .col-type { font-weight: 500; }
+  .col-remarks { color: var(--muted); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .badge-pending {
+    background: rgba(255,179,71,0.12);
+    color: var(--pending);
+    border: 1px solid rgba(255,179,71,0.25);
+  }
+
+  .badge-completed {
+    background: rgba(92,255,160,0.1);
+    color: var(--completed);
+    border: 1px solid rgba(92,255,160,0.2);
+  }
+
+  .badge::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .actions { display: flex; gap: 6px; }
+
+  .action-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .action-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .action-btn.del:hover { border-color: var(--danger); color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 13px; }
+
+  .record-count {
+    padding: 12px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .export-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 5px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .export-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 12px;
+    z-index: 999;
+    transform: translateX(120%);
+    transition: transform 0.3s ease;
+    max-width: 280px;
+  }
+
+  .toast.show { transform: translateX(0); }
+  .toast.success { border-left-color: var(--completed); }
+  .toast.error { border-left-color: var(--danger); }
+  .toast.info { border-left-color: var(--accent2); }
+
+  @media (max-width: 900px) {
+    .main { padding: 0 12px; }
+    .card-body { grid-template-columns: 1fr; }
+    .form-card { position: static; }
+    .stats-bar { flex-wrap: wrap; padding: 10px 16px; }
+    header { padding: 16px 20px; }
+  }
+
+  /* UPLOAD */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg);
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(13,148,136,0.04);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-icon { font-size: 24px; margin-bottom: 4px; }
+  .upload-label { font-size: 11px; color: var(--muted); }
+  .upload-label strong { color: var(--accent); }
+  .file-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .file-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 11px;
+  }
+  .file-item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  .file-item-size { color: var(--muted); margin: 0 8px; white-space: nowrap; }
+  .file-remove { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 14px; padding: 0 2px; line-height:1; }
+  .doc-btn {
+    background: transparent; border: 1px solid var(--accent); color: var(--accent);
+    border-radius: 5px; padding: 3px 8px; font-size: 10px; cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif; transition: all 0.15s;
+  }
+  .doc-btn:hover { background: var(--accent); color: #fff; }
+
+  /* LOGIN SCREEN */
+  #login-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #fdf8f2;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-card {
+    background: #fff;
+    border: 1px solid #e8d9c5;
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(13,148,136,0.10);
+    padding: 48px 44px 40px;
+    width: 100%; max-width: 400px;
+    display: flex; flex-direction: column; gap: 22px;
+    animation: loginIn 0.4s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes loginIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .login-logo {
+    text-align: center;
+  }
+  .login-logo h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 26px; font-weight: 800;
+    color: #1c2b2a; letter-spacing: -0.5px;
+  }
+  .login-logo h1 span { color: #0d9488; }
+  .login-logo p { font-size: 12px; color: #8a9e9c; margin-top: 4px; }
+  .login-field { display: flex; flex-direction: column; gap: 6px; }
+  .login-field label {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px; color: #8a9e9c;
+  }
+  .login-field input {
+    background: #fdf8f2; border: 1px solid #e8d9c5;
+    border-radius: 10px; color: #1c2b2a;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; padding: 11px 14px;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .login-field input:focus {
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13,148,136,0.10);
+  }
+  .login-btn {
+    background: #0d9488; color: #fff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: 14px;
+    border: none; border-radius: 10px;
+    padding: 13px; cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .login-btn:hover { background: #0f766e; transform: translateY(-1px); }
+  .login-error {
+    background: rgba(229,91,91,0.08);
+    border: 1px solid rgba(229,91,91,0.25);
+    color: #e55b5b; border-radius: 8px;
+    padding: 10px 14px; font-size: 12px;
+    display: none; text-align: center;
+  }
+  .login-role-badge {
+    display: inline-block; padding: 4px 12px;
+    border-radius: 20px; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    background: rgba(13,148,136,0.12); color: #0d9488;
+    border: 1px solid rgba(13,148,136,0.25);
+  }
+  .logout-btn {
+    background: transparent; border: 1px solid #e8d9c5;
+    color: #8a9e9c; border-radius: 8px;
+    padding: 6px 14px; font-size: 11px;
+    cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: #e55b5b; color: #e55b5b; }
+  #app-screen { display: none; }
+
+  /* APP LAYOUT WITH SIDEBAR */
+  #app-screen { display: none; flex-direction: column; min-height: 100vh; }
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 16px 0;
+    box-shadow: 2px 0 12px rgba(13,148,136,0.05);
+  }
+
+  .sidebar-section { margin-bottom: 6px; }
+
+  .sidebar-section-title {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    padding: 10px 20px 6px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    text-decoration: none;
+  }
+
+  .sidebar-item:hover {
+    background: var(--surface2);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .sidebar-item.active {
+    background: rgba(13,148,136,0.08);
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .sidebar-item .s-icon { font-size: 15px; width: 20px; text-align: center; }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 16px;
+  }
+
+  /* CONTENT AREA */
+  .content-area {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+
+  /* PAGE PANELS */
+  .page-panel { display: none; }
+  .page-panel.active { display: block; }
+
+  /* MASTER & REPORT PANELS */
+  .panel-page {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 40px;
+  }
+
+  .panel-page-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .master-table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(13,148,136,0.05);
+    margin-bottom: 24px;
+  }
+
+  .master-table-header {
+    background: var(--accent);
+    color: #fff;
+    padding: 12px 20px;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .master-add-form {
+    padding: 16px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .master-add-form input, .master-add-form select {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .master-add-form input:focus { border-color: var(--accent); }
+
+  .btn-add {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .btn-add:hover { background: var(--accent2); }
+
+  .master-list { padding: 0; }
+
+  .master-list-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .master-list-item:last-child { border-bottom: none; }
+  .master-list-item:hover { background: var(--surface2); }
+
+  .item-del {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--danger);
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .item-del:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  /* REPORT */
+  .report-filters {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .report-filter-field { display: flex; flex-direction: column; gap: 5px; }
+  .report-filter-field label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .report-filter-field select, .report-filter-field input {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text);
+    font-family: 'Space Grotesk', sans-serif; font-size: 13px; outline: none;
+    min-width: 150px;
+  }
+
+  .btn-run {
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 8px;
+    padding: 9px 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: 12px;
+    cursor: pointer; transition: background 0.2s;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .btn-run:hover { background: var(--accent2); }
+
+  .report-results {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(13,148,136,0.05);
+  }
+
+  .report-summary {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .report-sum-item {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .report-sum-item span:first-child { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .report-sum-item span:last-child { font-size: 20px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--accent); }
+
+
+  /* SIDEBAR DROPDOWN */
+  .sidebar-group { width: 100%; }
+
+  .sidebar-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    user-select: none;
+  }
+
+  .sidebar-group-header:hover {
+    background: var(--surface2);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .sidebar-group-header.open {
+    color: var(--accent);
+    background: rgba(13,148,136,0.06);
+    border-left-color: var(--accent);
+  }
+
+  .sidebar-group-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sidebar-chevron {
+    font-size: 10px;
+    transition: transform 0.2s;
+    color: var(--muted);
+  }
+
+  .sidebar-group-header.open .sidebar-chevron {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+
+  .sidebar-dropdown {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.25s ease;
+  }
+
+  .sidebar-dropdown.open {
+    max-height: 400px;
+  }
+
+  .sidebar-dropdown .sidebar-item {
+    padding-left: 36px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+
+  /* CHANGE PASSWORD MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 9998;
+    background: rgba(28,43,42,0.45);
+    display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 12px 48px rgba(13,148,136,0.15);
+    padding: 36px 36px 28px;
+    width: 100%; max-width: 420px;
+    animation: loginIn 0.3s cubic-bezier(.22,1,.36,1);
+  }
+
+  .modal-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 18px; font-weight: 800;
+    color: var(--text); margin-bottom: 6px;
+  }
+
+  .modal-subtitle {
+    font-size: 12px; color: var(--muted); margin-bottom: 24px;
+  }
+
+  .modal-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .modal-field label {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted);
+  }
+  .modal-field input {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'Space Grotesk', sans-serif; font-size: 14px;
+    padding: 11px 14px; outline: none; width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .modal-field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(13,148,136,0.10);
+  }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+
+  .modal-error {
+    background: rgba(229,91,91,0.08);
+    border: 1px solid rgba(229,91,91,0.2);
+    color: #e55b5b; border-radius: 8px;
+    padding: 9px 14px; font-size: 12px;
+    display: none; margin-bottom: 14px;
+    text-align: center;
+  }
+  .modal-success {
+    background: rgba(13,148,136,0.08);
+    border: 1px solid rgba(13,148,136,0.2);
+    color: var(--accent); border-radius: 8px;
+    padding: 9px 14px; font-size: 12px;
+    display: none; margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .settings-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .settings-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+
+  /* FORGOT PASSWORD */
+  .forgot-link {
+    text-align: right;
+    margin-top: -8px;
+    margin-bottom: 4px;
+  }
+  .forgot-link a {
+    font-size: 11px;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: none;
+    font-family: 'Space Grotesk', sans-serif;
+    transition: opacity 0.2s;
+  }
+  .forgot-link a:hover { opacity: 0.7; text-decoration: underline; }
+
+  /* FORGOT PANEL inside login card */
+  .forgot-panel { display: none; flex-direction: column; gap: 16px; }
+  .forgot-panel.active { display: flex; }
+  .login-main { display: flex; flex-direction: column; gap: 16px; }
+  .login-main.hidden { display: none; }
+
+  .hint-box {
+    background: rgba(13,148,136,0.07);
+    border: 1px solid rgba(13,148,136,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .hint-box strong { color: var(--accent); }
+  .hint-user-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(13,148,136,0.1);
+    font-size: 12px;
+  }
+  .hint-user-row:last-child { border-bottom: none; }
+  .hint-user-row .hint-name { font-weight: 700; color: var(--text); }
+  .hint-user-row .hint-hint { color: var(--accent2); font-size: 11px; font-style: italic; }
+
+  .back-link {
+    font-size: 11px; color: var(--muted);
+    cursor: pointer; text-align: center;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--accent); }
+
+</style>
+</head>
+<body>
+
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <h1>Order<span>Box</span></h1>
+      <p id="login-subtitle">Please sign in to continue</p>
+    </div>
+
+    <!-- MAIN LOGIN FORM -->
+    <div class="login-main" id="login-main">
+      <div class="login-field">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="Enter username" autocomplete="username">
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="forgot-link"><a onclick="showForgotPanel()">Forgot password?</a></div>
+      <div class="login-error" id="login-error">Invalid username or password.</div>
+      <button class="login-btn" onclick="doLogin()">Sign In</button>
+    </div>
+
+    <!-- FORGOT PASSWORD PANEL -->
+    <div class="forgot-panel" id="forgot-panel">
+      <div class="login-field">
+        <label>Enter Your Username</label>
+        <input type="text" id="forgot-user" placeholder="Enter your username…" onkeydown="if(event.key==='Enter')lookupHint()">
+      </div>
+      <div id="forgot-hint-area"></div>
+      <button class="login-btn" onclick="lookupHint()">Show Password Hint</button>
+      <div class="back-link" onclick="showLoginPanel()">← Back to Sign In</div>
+    </div>
+  </div>
+</div>
+
+<div id="app-screen">
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <h1>Order<span>Box</span></h1>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px"><div id="user-info" style="display:flex;align-items:center;gap:8px"></div>
+  <div class="header-meta">
+    <strong id="live-clock">--:--:--</strong>
+    <span id="live-date">--</span>
+  </div></div>
+</header>
+<div class="app-body">
+<nav class="sidebar" id="sidebar">
+
+  <!-- Entry Log -->
+  <div class="sidebar-section">
+    <a class="sidebar-item active" onclick="showPage('entries')" id="nav-entries">
+      <span class="s-icon">📝</span> NFT Order
+    </a>
+    <a class="sidebar-item" onclick="showPage('speciality')" id="nav-speciality">
+      <span class="s-icon">⭐</span> Speciality
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <!-- Master Dropdown -->
+  <div class="sidebar-group">
+    <div class="sidebar-group-header" id="group-master" onclick="toggleSidebarGroup('master')">
+      <div class="sidebar-group-left"><span class="s-icon">🗂️</span> Master</div>
+      <span class="sidebar-chevron">▼</span>
+    </div>
+    <div class="sidebar-dropdown" id="dropdown-master">
+      <a class="sidebar-item" onclick="showPage('master-ordertype')" id="nav-master-ordertype"><span class="s-icon">📂</span> Order Type</a>
+      <a class="sidebar-item" onclick="showPage('master-rm')" id="nav-master-rm"><span class="s-icon">👤</span> RM Master</a>
+      <a class="sidebar-item" onclick="showPage('master-client')" id="nav-master-client"><span class="s-icon">🏢</span> Client Master</a>
+    </div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <!-- Reports Dropdown -->
+  <div class="sidebar-group">
+    <div class="sidebar-group-header" id="group-reports" onclick="toggleSidebarGroup('reports')">
+      <div class="sidebar-group-left"><span class="s-icon">📊</span> Reports</div>
+      <span class="sidebar-chevron">▼</span>
+    </div>
+    <div class="sidebar-dropdown" id="dropdown-reports">
+      <a class="sidebar-item" onclick="showPage('report-daily')" id="nav-report-daily"><span class="s-icon">📅</span> Daily Entry</a>
+      <a class="sidebar-item" onclick="showPage('report-status')" id="nav-report-status"><span class="s-icon">🔄</span> Status-wise</a>
+      <a class="sidebar-item" onclick="showPage('report-rm')" id="nav-report-rm"><span class="s-icon">👥</span> RM-wise</a>
+      <a class="sidebar-item" onclick="showPage('report-amc')" id="nav-report-amc"><span class="s-icon">🏦</span> AMC-wise</a>
+      <a class="sidebar-item" onclick="showPage('report-daterange')" id="nav-report-daterange"><span class="s-icon">📆</span> Date Range</a>
+    </div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <!-- Speciality Reports Dropdown -->
+  <div class="sidebar-group">
+    <div class="sidebar-group-header" id="group-sp-reports" onclick="toggleSidebarGroup('sp-reports')">
+      <div class="sidebar-group-left"><span class="s-icon">⭐</span> Speciality Reports</div>
+      <span class="sidebar-chevron">▼</span>
+    </div>
+    <div class="sidebar-dropdown" id="dropdown-sp-reports">
+      <a class="sidebar-item" onclick="showPage('sp-report-daily')" id="nav-sp-report-daily"><span class="s-icon">📅</span> Daily Entry</a>
+      <a class="sidebar-item" onclick="showPage('sp-report-status')" id="nav-sp-report-status"><span class="s-icon">🔄</span> Status-wise</a>
+      <a class="sidebar-item" onclick="showPage('sp-report-rm')" id="nav-sp-report-rm"><span class="s-icon">👥</span> RM-wise</a>
+      <a class="sidebar-item" onclick="showPage('sp-report-product')" id="nav-sp-report-product"><span class="s-icon">📦</span> Product-wise</a>
+      <a class="sidebar-item" onclick="showPage('sp-report-daterange')" id="nav-sp-report-daterange"><span class="s-icon">📆</span> Date Range</a>
+    </div>
+  </div>
+
+</nav>
+<div class="content-area">
+
+<!-- PAGE: ENTRIES -->
+<div class="page-panel active" id="page-entries">
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-icon total">📋</div>
+    <div class="stat-info">
+      <span class="stat-label">Total Entries</span>
+      <span class="stat-value total" id="stat-total">0</span>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon pending">⏳</div>
+    <div class="stat-info">
+      <span class="stat-label">Pending</span>
+      <span class="stat-value pending" id="stat-pending">0</span>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon completed">✅</div>
+    <div class="stat-info">
+      <span class="stat-label">Completed</span>
+      <span class="stat-value completed" id="stat-completed">0</span>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon today">📅</div>
+    <div class="stat-info">
+      <span class="stat-label">Today's Entries</span>
+      <span class="stat-value today" id="stat-today">0</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- FORM -->
+  <div class="form-card" id="form-card">
+    <div class="card-header" id="card-header">
+      <span>＋</span> New Entry
+    </div>
+    <div class="card-body">
+      <input type="hidden" id="edit-id">
+
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="f-date">
+      </div>
+
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="f-time">
+      </div>
+
+      <div class="field full-width">
+        <label>Registration Number</label>
+        <input type="text" id="f-regno" readonly style="background:var(--surface2);cursor:not-allowed;letter-spacing:1px;font-weight:600;color:var(--accent2);" placeholder="Auto-generated…">
+      </div>
+
+      <div class="field">
+        <label>Client Name</label>
+        <input type="text" id="f-client" placeholder="Enter client name…">
+      </div>
+
+      <div class="field">
+        <label>Folio No.</label>
+        <input type="text" id="f-folio" placeholder="Enter folio number…">
+      </div>
+
+      <div class="field">
+        <label>AMC</label>
+        <select id="f-amc">
+          <option value="">— Select AMC —</option>
+          <option>Aditya Birla Sun Life Mutual Fund</option>
+          <option>Axis Mutual Fund</option>
+          <option>Bajaj Finserv Mutual Fund</option>
+          <option>Bandhan Mutual Fund</option>
+          <option>Bank of India Mutual Fund</option>
+          <option>Baroda BNP Paribas Mutual Fund</option>
+          <option>Canara Robeco Mutual Fund</option>
+          <option>DSP Mutual Fund</option>
+          <option>Edelweiss Mutual Fund</option>
+          <option>Franklin Templeton Mutual Fund</option>
+          <option>Groww Mutual Fund</option>
+          <option>HDFC Mutual Fund</option>
+          <option>Helios Mutual Fund</option>
+          <option>HSBC Mutual Fund</option>
+          <option>ICICI Prudential Mutual Fund</option>
+          <option>Invesco Mutual Fund</option>
+          <option>ITI Mutual Fund</option>
+          <option>JM Financial Mutual Fund</option>
+          <option>Kotak Mahindra Mutual Fund</option>
+          <option>LIC Mutual Fund</option>
+          <option>Mahindra Manulife Mutual Fund</option>
+          <option>Mirae Asset Mutual Fund</option>
+          <option>Motilal Oswal Mutual Fund</option>
+          <option>Navi Mutual Fund</option>
+          <option>Nippon India Mutual Fund</option>
+          <option>NJ Mutual Fund</option>
+          <option>Old Bridge Mutual Fund</option>
+          <option>PGIM India Mutual Fund</option>
+          <option>PPFAS Mutual Fund</option>
+          <option>Quant Mutual Fund</option>
+          <option>Quantum Mutual Fund</option>
+          <option>Samco Mutual Fund</option>
+          <option>SBI Mutual Fund</option>
+          <option>Shriram Mutual Fund</option>
+          <option>Sundaram Mutual Fund</option>
+          <option>Tata Mutual Fund</option>
+          <option>Taurus Mutual Fund</option>
+          <option>Trust Mutual Fund</option>
+          <option>Union Mutual Fund</option>
+          <option>UTI Mutual Fund</option>
+          <option>WhiteOak Capital Mutual Fund</option>
+          <option>360 ONE Mutual Fund</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>PAN</label>
+        <input type="text" id="f-pan" placeholder="Enter PAN…" maxlength="10" style="text-transform:uppercase">
+      </div>
+
+      <div class="field">
+        <label>Order Type / Category</label>
+        <select id="f-type">
+          <option value="">— Select Type —</option>
+          <option>Change of Broker</option>
+          <option>Change of Bank</option>
+          <option>Transmission</option>
+          <option>Folio Consolidation</option>
+          <option>Contact Details Updation</option>
+          <option>Minor Attains Major</option>
+          <option>CKYC Individuals</option>
+          <option>KYC NRI</option>
+          <option>KYC Non Individuals</option>
+          <option>Ultimate Beneficiary Owner (UBO)</option>
+          <option>Non Profit Organization (NPO)</option>
+          <option>Name Change Request</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Details</label>
+        <input type="text" id="f-details" placeholder="Enter details…">
+      </div>
+
+      <div class="field">
+        <label>TAT (Days)</label>
+        <input type="number" id="f-tat" placeholder="Enter TAT in days…" min="0">
+      </div>
+
+      <div class="field">
+        <label>RM Name</label>
+        <select id="f-rm">
+          <option value="">— Select RM —</option>
+          <option>Aarti Athavale</option>
+          <option>Ajinkya Agashe</option>
+          <option>Ashish Oza</option>
+          <option>Devesh Rao</option>
+          <option>Kunal Kiwalkar</option>
+          <option>Manish Chakradeo</option>
+          <option>Mukta Palsule</option>
+          <option>Neeta Ranade</option>
+          <option>Parth Karmarkar</option>
+          <option>Prajakta Phadke</option>
+          <option>Rishikesh Dandekar</option>
+          <option>Saurabh Joshi</option>
+          <option>Sayali Shekatkar</option>
+          <option>Shrinivas Joshi</option>
+          <option>Siddha Maru</option>
+          <option>Sumit Tambole</option>
+          <option>Tanvi Karwande</option>
+          <option>Vaishnavi More</option>
+          <option>Vedant Natu</option>
+          <option>Vikram Dharap</option>
+          <option>Yash Kate</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Mode</label>
+        <select id="f-mode">
+          <option value="">— Select Mode —</option>
+          <option value="Physical">Physical</option>
+          <option value="Digital">Digital</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="Pending">Pending</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+
+      <div class="field full-width">
+        <label>Upload Documents</label>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="f-upload" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleFiles(this.files)">
+          <div class="upload-icon">📎</div>
+          <div class="upload-label">Drag & drop or <strong>browse</strong><br><span style="font-size:10px">PDF, DOC, DOCX, JPG, PNG</span></div>
+        </div>
+        <div class="file-list" id="file-list"></div>
+      </div>
+
+      <div class="field full-width">
+        <label>Remarks / Notes</label>
+        <textarea id="f-remarks" placeholder="Add any relevant notes…"></textarea>
+      </div>
+
+      <button class="btn btn-primary full-width" id="submit-btn" onclick="submitEntry()">Log Entry</button>
+      <button class="btn btn-secondary full-width" id="cancel-btn" onclick="cancelEdit()" style="display:none">Cancel Edit</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-panel">
+    <div class="panel-header">
+      <span class="panel-title">📝 NFT Order Log</span>
+      <div class="filter-row">
+        <input class="search-box" type="text" placeholder="Search…" oninput="renderTable()">
+        <select onchange="renderTable()" id="filter-status">
+          <option value="">All Status</option>
+          <option>Pending</option>
+          <option>Completed</option>
+        </select>
+        <select onchange="renderTable()" id="filter-type">
+          <option value="">All Types</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('datetime')" id="th-datetime">Date / Time <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('client')" id="th-client">Client Name <span class="sort-icon">↕</span></th><th>Reg. No.</th><th>Folio No.</th><th>AMC</th><th>PAN</th><th onclick="sortBy('type')" id="th-type">Type <span class="sort-icon">↕</span></th>
+            <th>TAT (Days)</th><th onclick="sortBy('rm')" id="th-rm">RM Name <span class="sort-icon">↕</span></th><th onclick="sortBy('mode')" id="th-mode">Mode <span class="sort-icon">↕</span></th><th onclick="sortBy('status')" id="th-status">Status <span class="sort-icon">↕</span></th>
+            <th>Documents</th><th>Details</th><th>Remarks</th>
+            <th>Entry By</th><th>Edited By</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="empty-state" id="empty-state">
+        <div class="icon">📋</div>
+        <p>No entries yet. Log your first order entry.</p>
+      </div>
+    </div>
+
+    <div class="record-count">
+      <span id="record-count-label">0 records</span>
+      <button class="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end page-entries -->
+
+<!-- PAGE: SPECIALITY ENTRY LOG -->
+<div class="page-panel" id="page-speciality">
+
+  <!-- SPECIALITY FORM -->
+  <div class="main">
+  <div class="form-card" id="sp-form-card">
+    <div class="card-header" id="sp-card-header">
+      <span>⭐</span> New Speciality Entry
+    </div>
+    <div class="card-body">
+      <input type="hidden" id="sp-edit-id">
+
+      <div class="field full-width">
+        <label>Registration Number</label>
+        <input type="text" id="sp-regno" readonly style="background:var(--surface2);cursor:not-allowed;letter-spacing:1px;font-weight:600;color:var(--accent2);" placeholder="Auto-generated…">
+      </div>
+
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="sp-date">
+      </div>
+
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="sp-time">
+      </div>
+
+      <div class="field">
+        <label>Client Name</label>
+        <input type="text" id="sp-client" placeholder="Enter client name…">
+      </div>
+
+      <div class="field">
+        <label>PAN</label>
+        <input type="text" id="sp-pan" placeholder="Enter PAN…" maxlength="10" style="text-transform:uppercase">
+      </div>
+
+      <div class="field">
+        <label>Product</label>
+        <select id="sp-product">
+          <option value="">— Select Product —</option>
+          <option>PMS</option>
+          <option>AIF</option>
+          <option>Bonds</option>
+          <option>Fixed Deposit</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Product Type</label>
+        <select id="sp-producttype">
+          <option value="">— Select Product Type —</option>
+          <option>Bajaj Finance FD</option>
+          <option>Mahindra FD</option>
+          <option>ICICI Prudential Home</option>
+          <option>Shree Ram Finance FD</option>
+          <option>Floating Rate Savings Bonds 2020 (Taxable)</option>
+          <option>Rural Electrification Corporation</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Order Type</label>
+        <select id="sp-ordertype">
+          <option value="">— Select Order Type —</option>
+          <option>Purchase</option>
+          <option>Partial Redemption</option>
+          <option>Full Redemption</option>
+          <option>Renew</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Details</label>
+        <input type="text" id="sp-details" placeholder="Enter details…">
+      </div>
+
+      <div class="field">
+        <label>RM Name</label>
+        <select id="sp-rm">
+          <option value="">— Select RM —</option>
+          <option>Aarti Athavale</option>
+          <option>Ajinkya Agashe</option>
+          <option>Ashish Oza</option>
+          <option>Devesh Rao</option>
+          <option>Kunal Kiwalkar</option>
+          <option>Manish Chakradeo</option>
+          <option>Mukta Palsule</option>
+          <option>Neeta Ranade</option>
+          <option>Parth Karmarkar</option>
+          <option>Prajakta Phadke</option>
+          <option>Rishikesh Dandekar</option>
+          <option>Saurabh Joshi</option>
+          <option>Sayali Shekatkar</option>
+          <option>Shrinivas Joshi</option>
+          <option>Siddha Maru</option>
+          <option>Sumit Tambole</option>
+          <option>Tanvi Karwande</option>
+          <option>Vaishnavi More</option>
+          <option>Vedant Natu</option>
+          <option>Vikram Dharap</option>
+          <option>Yash Kate</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Mode</label>
+        <select id="sp-mode">
+          <option value="">— Select Mode —</option>
+          <option value="Physical">Physical</option>
+          <option value="Digital">Digital</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Status</label>
+        <select id="sp-status">
+          <option value="Pending">Pending</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+
+      <div class="field full-width">
+        <label>Upload Documents</label>
+        <div class="upload-zone" id="sp-upload-zone">
+          <input type="file" id="sp-upload" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="spHandleFiles(this.files)">
+          <div class="upload-icon">📎</div>
+          <div class="upload-label">Drag & drop or <strong>browse</strong><br><span style="font-size:10px">PDF, DOC, DOCX, JPG, PNG</span></div>
+        </div>
+        <div class="file-list" id="sp-file-list"></div>
+      </div>
+
+      <div class="field full-width">
+        <label>Remarks / Notes</label>
+        <textarea id="sp-remarks" placeholder="Add any relevant notes…"></textarea>
+      </div>
+
+      <button class="btn btn-primary full-width" id="sp-submit-btn" onclick="spSubmitEntry()">Log Speciality Entry</button>
+      <button class="btn btn-secondary full-width" id="sp-cancel-btn" onclick="spCancelEdit()" style="display:none">Cancel Edit</button>
+    </div>
+  </div>
+
+  <!-- SPECIALITY TABLE -->
+  <div class="table-panel">
+    <div class="panel-header">
+      <span class="panel-title">⭐ Speciality Entry Log</span>
+      <div class="filter-row">
+        <input class="search-box" type="text" id="sp-search" placeholder="Search…" oninput="spRenderTable()">
+        <select onchange="spRenderTable()" id="sp-filter-status">
+          <option value="">All Status</option>
+          <option>Pending</option>
+          <option>Completed</option>
+        </select>
+        <select onchange="spRenderTable()" id="sp-filter-product">
+          <option value="">All Products</option>
+          <option>PMS</option>
+          <option>AIF</option>
+          <option>Bonds</option>
+          <option>Fixed Deposit</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Time</th>
+            <th>Reg. No.</th>
+            <th>Client Name</th>
+            <th>PAN</th>
+            <th>Product</th>
+            <th>Product Type</th>
+            <th>Order Type</th>
+            <th>Details</th>
+            <th>RM Name</th>
+            <th>Mode</th>
+            <th>Status</th>
+            <th>Documents</th>
+            <th>Remarks</th>
+            <th>Entry By</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="sp-table-body"></tbody>
+      </table>
+      <div class="empty-state" id="sp-empty-state">
+        <div class="icon">⭐</div>
+        <p>No speciality entries yet. Log your first entry.</p>
+      </div>
+    </div>
+    <div class="record-count">
+      <span id="sp-record-count">0 records</span>
+      <button class="export-btn" onclick="spExportCSV()">⬇ Export CSV</button>
+    </div>
+  </div>
+  </div><!-- end main -->
+</div><!-- end page-speciality -->
+
+
+<!-- PAGE: MASTER ORDER TYPE -->
+<div class="page-panel" id="page-master-ordertype">
+<div class="panel-page">
+  <div class="panel-page-title">📂 Order Type Master</div>
+  <div class="master-table-card">
+    <div class="master-table-header">Order Types <button class="btn-add" style="background:#fff;color:var(--accent)" onclick="addOrderType()">+ Add</button></div>
+    <div class="master-add-form">
+      <input type="text" id="new-ordertype" placeholder="Enter new order type…">
+      <button class="btn-add" onclick="addOrderType()">Add</button>
+    </div>
+    <div class="master-list" id="ordertype-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: MASTER RM -->
+<div class="page-panel" id="page-master-rm">
+<div class="panel-page">
+  <div class="panel-page-title">👤 RM Master</div>
+  <div class="master-table-card">
+    <div class="master-table-header">Relationship Managers</div>
+    <div class="master-add-form">
+      <input type="text" id="new-rm" placeholder="Enter RM name…">
+      <input type="text" id="new-rm-euin" placeholder="Enter EUIN…" maxlength="10" style="max-width:150px">
+      <button class="btn-add" onclick="addRM()">Add</button>
+    </div>
+    <div class="master-list" id="rm-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: MASTER CLIENT -->
+<div class="page-panel" id="page-master-client">
+<div class="panel-page">
+  <div class="panel-page-title">🏢 Client Master</div>
+  <div class="master-table-card">
+    <div class="master-table-header">Clients</div>
+    <div class="master-add-form">
+      <input type="text" id="new-client" placeholder="Enter client name…">
+      <input type="text" id="new-client-pan" placeholder="Enter PAN…" maxlength="10" style="text-transform:uppercase;max-width:140px">
+      <button class="btn-add" onclick="addClient()">Add</button>
+    </div>
+    <div class="master-list" id="client-master-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: REPORT DAILY -->
+<div class="page-panel" id="page-report-daily">
+<div class="panel-page">
+  <div class="panel-page-title">📅 Daily Entry Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>Date</label><input type="date" id="rpt-daily-date"></div>
+    <button class="btn-run" onclick="runDailyReport()">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="exportReportCSV('daily')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="rpt-daily-results" style="display:none">
+    <div class="report-summary" id="rpt-daily-summary"></div>
+    <div class="table-wrap"><table id="rpt-daily-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: REPORT STATUS -->
+<div class="page-panel" id="page-report-status">
+<div class="panel-page">
+  <div class="panel-page-title">🔄 Status-wise Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>Status</label>
+      <select id="rpt-status-val">
+        <option value="">All</option>
+        <option>Pending</option>
+        <option>Completed</option>
+      </select>
+    </div>
+    <button class="btn-run" onclick="runStatusReport()">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="exportReportCSV('status')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="rpt-status-results" style="display:none">
+    <div class="report-summary" id="rpt-status-summary"></div>
+    <div class="table-wrap"><table id="rpt-status-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: REPORT RM -->
+<div class="page-panel" id="page-report-rm">
+<div class="panel-page">
+  <div class="panel-page-title">👥 RM-wise Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>RM Name</label>
+      <select id="rpt-rm-val"><option value="">All RMs</option></select>
+    </div>
+    <button class="btn-run" onclick="runRMReport()">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="exportReportCSV('rm')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="rpt-rm-results" style="display:none">
+    <div class="report-summary" id="rpt-rm-summary"></div>
+    <div class="table-wrap"><table id="rpt-rm-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: REPORT AMC -->
+<div class="page-panel" id="page-report-amc">
+<div class="panel-page">
+  <div class="panel-page-title">🏦 AMC-wise Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>AMC</label>
+      <select id="rpt-amc-val"><option value="">All AMCs</option></select>
+    </div>
+    <button class="btn-run" onclick="runAMCReport()">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="exportReportCSV('amc')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="rpt-amc-results" style="display:none">
+    <div class="report-summary" id="rpt-amc-summary"></div>
+    <div class="table-wrap"><table id="rpt-amc-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: REPORT DATE RANGE -->
+<div class="page-panel" id="page-report-daterange">
+<div class="panel-page">
+  <div class="panel-page-title">📆 Date Range Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>From Date</label><input type="date" id="rpt-from"></div>
+    <div class="report-filter-field"><label>To Date</label><input type="date" id="rpt-to"></div>
+    <button class="btn-run" onclick="runDateRangeReport()">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="exportReportCSV('daterange')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="rpt-daterange-results" style="display:none">
+    <div class="report-summary" id="rpt-daterange-summary"></div>
+    <div class="table-wrap"><table id="rpt-daterange-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal-overlay" id="pwd-modal">
+  <div class="modal-card">
+    <div class="modal-title">🔐 Change Password</div>
+    <div class="modal-subtitle" id="pwd-modal-user">Update your login password</div>
+    <div class="modal-error" id="pwd-error"></div>
+    <div class="modal-success" id="pwd-success"></div>
+    <div class="modal-field">
+      <label>Current Password</label>
+      <input type="password" id="pwd-current" placeholder="Enter current password…">
+    </div>
+    <div class="modal-field">
+      <label>New Password</label>
+      <input type="password" id="pwd-new" placeholder="Enter new password…">
+    </div>
+    <div class="modal-field">
+      <label>Confirm New Password</label>
+      <input type="password" id="pwd-confirm" placeholder="Confirm new password…" onkeydown="if(event.key==='Enter') changePassword()">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" style="flex:1;padding:11px" onclick="changePassword()">Update Password</button>
+      <button class="btn btn-secondary" style="flex:1;padding:11px" onclick="closePwdModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- PAGE: SP REPORT DAILY -->
+<div class="page-panel" id="page-sp-report-daily">
+<div class="panel-page">
+  <div class="panel-page-title">⭐ Speciality — Daily Entry Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>Date</label><input type="date" id="sp-rpt-daily-date"></div>
+    <button class="btn-run" onclick="spRunReport('daily')">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="spExportReport('daily')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="sp-rpt-daily-results" style="display:none">
+    <div class="report-summary" id="sp-rpt-daily-summary"></div>
+    <div class="table-wrap"><table id="sp-rpt-daily-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: SP REPORT STATUS -->
+<div class="page-panel" id="page-sp-report-status">
+<div class="panel-page">
+  <div class="panel-page-title">⭐ Speciality — Status-wise Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>Status</label>
+      <select id="sp-rpt-status-val">
+        <option value="">All</option>
+        <option>Pending</option>
+        <option>Completed</option>
+      </select>
+    </div>
+    <button class="btn-run" onclick="spRunReport('status')">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="spExportReport('status')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="sp-rpt-status-results" style="display:none">
+    <div class="report-summary" id="sp-rpt-status-summary"></div>
+    <div class="table-wrap"><table id="sp-rpt-status-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: SP REPORT RM -->
+<div class="page-panel" id="page-sp-report-rm">
+<div class="panel-page">
+  <div class="panel-page-title">⭐ Speciality — RM-wise Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>RM Name</label>
+      <select id="sp-rpt-rm-val"><option value="">All RMs</option></select>
+    </div>
+    <button class="btn-run" onclick="spRunReport('rm')">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="spExportReport('rm')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="sp-rpt-rm-results" style="display:none">
+    <div class="report-summary" id="sp-rpt-rm-summary"></div>
+    <div class="table-wrap"><table id="sp-rpt-rm-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: SP REPORT PRODUCT -->
+<div class="page-panel" id="page-sp-report-product">
+<div class="panel-page">
+  <div class="panel-page-title">⭐ Speciality — Product-wise Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>Product</label>
+      <select id="sp-rpt-product-val">
+        <option value="">All Products</option>
+        <option>PMS</option>
+        <option>AIF</option>
+        <option>Bonds</option>
+        <option>Fixed Deposit</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <button class="btn-run" onclick="spRunReport('product')">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="spExportReport('product')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="sp-rpt-product-results" style="display:none">
+    <div class="report-summary" id="sp-rpt-product-summary"></div>
+    <div class="table-wrap"><table id="sp-rpt-product-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: SP REPORT DATE RANGE -->
+<div class="page-panel" id="page-sp-report-daterange">
+<div class="panel-page">
+  <div class="panel-page-title">⭐ Speciality — Date Range Report</div>
+  <div class="report-filters">
+    <div class="report-filter-field"><label>From Date</label><input type="date" id="sp-rpt-from"></div>
+    <div class="report-filter-field"><label>To Date</label><input type="date" id="sp-rpt-to"></div>
+    <button class="btn-run" onclick="spRunReport('daterange')">Run Report</button>
+    <button class="btn-run" style="background:var(--accent2)" onclick="spExportReport('daterange')">⬇ Export</button>
+  </div>
+  <div class="report-results" id="sp-rpt-daterange-results" style="display:none">
+    <div class="report-summary" id="sp-rpt-daterange-summary"></div>
+    <div class="table-wrap"><table id="sp-rpt-daterange-table" style="font-size:12px"></table></div>
+  </div>
+</div>
+</div>
+
+</div><!-- end content-area -->
+</div><!-- end app-body -->
+</div><!-- end app-screen -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentUser = null;
+  let entries = [];
+  let sortCol = 'datetime';
+  let sortDir = -1;
+  let editingId = null;
+
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('live-clock').textContent = now.toLocaleTimeString();
+    document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Set default datetime
+  function setDefaultDatetime() {
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10);
+    const timeStr = now.toTimeString().slice(0, 5);
+    document.getElementById('f-date').value = dateStr;
+    document.getElementById('f-time').value = timeStr;
+  }
+
+  function genRegNo() {
+    const now = new Date();
+    const yy = String(now.getFullYear()).slice(2);
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const seq = String(entries.length + 1).padStart(4, '0');
+    const rand = Math.random().toString(36).slice(2, 5).toUpperCase();
+    const regno = `NFT-${yy}${mm}${dd}-${seq}-${rand}`;
+    document.getElementById('f-regno').value = regno;
+    return regno;
+  }
+  setDefaultDatetime();
+
+  async function save() {
+    try {
+      await window.storage.set('orderEntries', JSON.stringify(entries));
+    } catch(e) {
+      // fallback to localStorage
+      localStorage.setItem('orderEntries', JSON.stringify(entries));
+    }
+  }
+
+  // File uploads stored temporarily
+  let pendingDocs = [];
+
+  function handleFiles(files) {
+    Array.from(files).forEach(file => {
+      if (file.size > 5 * 1024 * 1024) { showToast(`${file.name} exceeds 5MB limit.`, 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingDocs.push({ name: file.name, size: file.size, data: e.target.result, type: file.type });
+        renderFileList();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('f-upload').value = '';
+  }
+
+  function renderFileList() {
+    const list = document.getElementById('file-list');
+    list.innerHTML = pendingDocs.map((f, i) => `
+      <div class="file-item">
+        <span class="file-item-name" title="${f.name}">📄 ${f.name}</span>
+        <span class="file-item-size">${(f.size/1024).toFixed(1)}KB</span>
+        <button class="file-remove" onclick="removeFile(${i})">✕</button>
+      </div>`).join('');
+  }
+
+  function removeFile(idx) {
+    pendingDocs.splice(idx, 1);
+    renderFileList();
+  }
+
+  function viewDocs(id) {
+    const entry = entries.find(e => e.id === id);
+    if (!entry || !entry.docs || !entry.docs.length) return;
+    const win = window.open('', '_blank');
+    win.document.write(`<html><head><title>Documents — ${entry.client || entry.regno}</title>
+    <style>body{font-family:sans-serif;padding:20px;background:#f5f7fa;}h2{color:#0d9488;}
+    .doc{margin:16px 0;padding:12px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+    a{color:#0d9488;font-weight:600;text-decoration:none;}img{max-width:100%;border-radius:6px;margin-top:8px;}
+  /* LOGIN SCREEN */
+  #login-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #fdf8f2;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-card {
+    background: #fff;
+    border: 1px solid #e8d9c5;
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(13,148,136,0.10);
+    padding: 48px 44px 40px;
+    width: 100%; max-width: 400px;
+    display: flex; flex-direction: column; gap: 22px;
+    animation: loginIn 0.4s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes loginIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .login-logo {
+    text-align: center;
+  }
+  .login-logo h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 26px; font-weight: 800;
+    color: #1c2b2a; letter-spacing: -0.5px;
+  }
+  .login-logo h1 span { color: #0d9488; }
+  .login-logo p { font-size: 12px; color: #8a9e9c; margin-top: 4px; }
+  .login-field { display: flex; flex-direction: column; gap: 6px; }
+  .login-field label {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px; color: #8a9e9c;
+  }
+  .login-field input {
+    background: #fdf8f2; border: 1px solid #e8d9c5;
+    border-radius: 10px; color: #1c2b2a;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; padding: 11px 14px;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .login-field input:focus {
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13,148,136,0.10);
+  }
+  .login-btn {
+    background: #0d9488; color: #fff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: 14px;
+    border: none; border-radius: 10px;
+    padding: 13px; cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .login-btn:hover { background: #0f766e; transform: translateY(-1px); }
+  .login-error {
+    background: rgba(229,91,91,0.08);
+    border: 1px solid rgba(229,91,91,0.25);
+    color: #e55b5b; border-radius: 8px;
+    padding: 10px 14px; font-size: 12px;
+    display: none; text-align: center;
+  }
+  .login-role-badge {
+    display: inline-block; padding: 4px 12px;
+    border-radius: 20px; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    background: rgba(13,148,136,0.12); color: #0d9488;
+    border: 1px solid rgba(13,148,136,0.25);
+  }
+  .logout-btn {
+    background: transparent; border: 1px solid #e8d9c5;
+    color: #8a9e9c; border-radius: 8px;
+    padding: 6px 14px; font-size: 11px;
+    cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: #e55b5b; color: #e55b5b; }
+  #app-screen { display: none; }
+
+  /* APP LAYOUT WITH SIDEBAR */
+  #app-screen { display: none; flex-direction: column; min-height: 100vh; }
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 16px 0;
+    box-shadow: 2px 0 12px rgba(13,148,136,0.05);
+  }
+
+  .sidebar-section { margin-bottom: 6px; }
+
+  .sidebar-section-title {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    padding: 10px 20px 6px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    text-decoration: none;
+  }
+
+  .sidebar-item:hover {
+    background: var(--surface2);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .sidebar-item.active {
+    background: rgba(13,148,136,0.08);
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .sidebar-item .s-icon { font-size: 15px; width: 20px; text-align: center; }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 16px;
+  }
+
+  /* CONTENT AREA */
+  .content-area {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+
+  /* PAGE PANELS */
+  .page-panel { display: none; }
+  .page-panel.active { display: block; }
+
+  /* MASTER & REPORT PANELS */
+  .panel-page {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 40px;
+  }
+
+  .panel-page-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .master-table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(13,148,136,0.05);
+    margin-bottom: 24px;
+  }
+
+  .master-table-header {
+    background: var(--accent);
+    color: #fff;
+    padding: 12px 20px;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .master-add-form {
+    padding: 16px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .master-add-form input, .master-add-form select {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .master-add-form input:focus { border-color: var(--accent); }
+
+  .btn-add {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .btn-add:hover { background: var(--accent2); }
+
+  .master-list { padding: 0; }
+
+  .master-list-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .master-list-item:last-child { border-bottom: none; }
+  .master-list-item:hover { background: var(--surface2); }
+
+  .item-del {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--danger);
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .item-del:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  /* REPORT */
+  .report-filters {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .report-filter-field { display: flex; flex-direction: column; gap: 5px; }
+  .report-filter-field label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .report-filter-field select, .report-filter-field input {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text);
+    font-family: 'Space Grotesk', sans-serif; font-size: 13px; outline: none;
+    min-width: 150px;
+  }
+
+  .btn-run {
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 8px;
+    padding: 9px 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: 12px;
+    cursor: pointer; transition: background 0.2s;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .btn-run:hover { background: var(--accent2); }
+
+  .report-results {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(13,148,136,0.05);
+  }
+
+  .report-summary {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .report-sum-item {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .report-sum-item span:first-child { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .report-sum-item span:last-child { font-size: 20px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--accent); }
+
+</style>
+    </head><body><h2>📎 Documents for ${entry.client || entry.regno}</h2>`);
+    entry.docs.forEach(d => {
+      win.document.write(`<div class="doc"><div><a href="${d.data}" download="${d.name}">⬇ ${d.name}</a> <span style="color:#94a3b8;font-size:12px">(${(d.size/1024).toFixed(1)}KB)</span></div>`);
+      if (d.type && d.type.startsWith('image/')) win.document.write(`<img src="${d.data}">`);
+      win.document.write('</div>');
+    });
+    win.document.write('</body></html>');
+    win.document.close();
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function submitEntry() {
+    const fDate = document.getElementById('f-date').value;
+    const fTime = document.getElementById('f-time').value;
+    const dt = fDate && fTime ? fDate + 'T' + fTime : fDate;
+    const client = document.getElementById('f-client').value.trim();
+    const regno = document.getElementById('f-regno').value.trim();
+    const folio = document.getElementById('f-folio').value.trim();
+    const amc = document.getElementById('f-amc').value.trim();
+    const pan = document.getElementById('f-pan').value.trim().toUpperCase();
+    const type = document.getElementById('f-type').value;
+    const status = document.getElementById('f-status').value;
+    const details = document.getElementById("f-details").value.trim();
+    const tat = document.getElementById('f-tat').value.trim();
+    const mode = document.getElementById('f-mode').value;
+    const rm = document.getElementById('f-rm').value.trim();
+    const remarks = document.getElementById("f-remarks").value.trim();
+    const docs = [...pendingDocs];
+
+    if (!fDate) return showToast('Please select a date.', 'error');
+    if (!fTime) return showToast('Please select a time.', 'error');
+    if (!client) return showToast('Please enter a client name.', 'error');
+    if (!type) return showToast('Please select an order type.', 'error');
+
+    if (editingId) {
+      const idx = entries.findIndex(e => e.id === editingId);
+      if (idx !== -1) {
+        entries[idx] = { ...entries[idx], datetime: dt, client, folio, regno, amc, pan, type, details, tat, mode, rm, status, remarks, docs: [...(entries[entries.findIndex(x=>x.id===editingId)].docs||[]), ...docs], editedBy: currentUser ? currentUser.username : '—', editedAt: new Date().toISOString() };
+        showToast('Entry updated.', 'info');
+      }
+      pendingDocs = [];
+      renderFileList();
+      cancelEdit();
+    } else {
+      entries.unshift({ id: uid(), datetime: dt, client, folio, regno, amc, pan, type, details, tat, mode, rm, status, remarks, docs, enteredBy: currentUser ? currentUser.username : '—', enteredAt: new Date().toISOString(), editedBy: null, editedAt: null });
+      showToast('Entry logged!', 'success');
+      pendingDocs = [];
+      renderFileList();
+      resetForm();
+      setDefaultDatetime();
+      genRegNo();
+    }
+
+    save();
+    renderTable();
+    updateStats();
+    updateTypeFilter();
+  }
+
+  function resetForm() {
+    document.getElementById('f-date').value = '';
+    document.getElementById('f-time').value = '';
+    document.getElementById('f-client').value = '';
+    document.getElementById('f-folio').value = '';
+    document.getElementById('f-amc').value = '';
+    document.getElementById('f-pan').value = '';
+    document.getElementById('f-type').value = '';
+    document.getElementById('f-details').value = '';
+    document.getElementById('f-tat').value = '';
+    document.getElementById('f-rm').value = '';
+    document.getElementById('f-mode').value = '';
+    document.getElementById('f-status').value = 'Pending';
+    document.getElementById('f-remarks').value = '';
+  }
+
+  function editEntry(id) {
+    const e = entries.find(x => x.id === id);
+    if (!e) return;
+    editingId = id;
+    document.getElementById('edit-id').value = id;
+    const ep = e.datetime ? e.datetime.split('T') : ['',''];
+    document.getElementById('f-date').value = ep[0] || '';
+    document.getElementById('f-time').value = ep[1] ? ep[1].slice(0,5) : '';
+    document.getElementById('f-client').value = e.client || '';
+    document.getElementById('f-folio').value = e.folio || '';
+    document.getElementById('f-regno').value = e.regno || '';
+    document.getElementById('f-amc').value = e.amc || '';
+    document.getElementById('f-pan').value = e.pan || '';
+    document.getElementById('f-type').value = e.type;
+    document.getElementById('f-details').value = e.details || '';
+    document.getElementById('f-tat').value = e.tat || '';
+    document.getElementById('f-rm').value = e.rm || '';
+    document.getElementById('f-mode').value = e.mode || '';
+    document.getElementById('f-status').value = e.status;
+    document.getElementById('f-remarks').value = e.remarks;
+    document.getElementById('submit-btn').textContent = 'Save Changes';
+    document.getElementById('submit-btn').className = 'btn btn-edit-save';
+    document.getElementById('cancel-btn').style.display = 'block';
+    document.getElementById('card-header').textContent = '✎ Edit Entry';
+    document.getElementById('card-header').classList.add('edit-mode');
+    document.querySelector('.form-card').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    resetForm();
+    setDefaultDatetime();
+    document.getElementById('submit-btn').textContent = 'Log Entry';
+    document.getElementById('submit-btn').className = 'btn btn-primary';
+    document.getElementById('cancel-btn').style.display = 'none';
+    document.getElementById('card-header').innerHTML = '<span>＋</span> New Entry';
+    document.getElementById('card-header').classList.remove('edit-mode');
+    genRegNo();
+  }
+
+  function deleteEntry(id) {
+    if (!confirm('Delete this entry?')) return;
+    entries = entries.filter(e => e.id !== id);
+    save();
+    renderTable();
+    updateStats();
+    showToast('Entry deleted.', 'error');
+  }
+
+  function sortBy(col) {
+    if (sortCol === col) sortDir *= -1;
+    else { sortCol = col; sortDir = -1; }
+    document.querySelectorAll('th').forEach(t => t.classList.remove('active'));
+    const th = document.getElementById('th-' + col);
+    if (th) th.classList.add('active');
+    renderTable();
+  }
+
+  function renderTable() {
+    const search = document.querySelector('.search-box').value.toLowerCase();
+    const filterStatus = document.getElementById('filter-status').value;
+    const filterType = document.getElementById('filter-type').value;
+
+    let data = entries.filter(e => {
+      const matchSearch = !search ||
+        e.type.toLowerCase().includes(search) ||
+        e.remarks.toLowerCase().includes(search) ||
+        e.status.toLowerCase().includes(search);
+      const matchStatus = !filterStatus || e.status === filterStatus;
+      const matchType = !filterType || e.type === filterType;
+      return matchSearch && matchStatus && matchType;
+    });
+
+    data.sort((a, b) => {
+      let av = a[sortCol] || '', bv = b[sortCol] || '';
+      return av < bv ? sortDir : av > bv ? -sortDir : 0;
+    });
+
+    const tbody = document.getElementById('table-body');
+    const empty = document.getElementById('empty-state');
+
+    if (data.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      document.getElementById('record-count-label').textContent = '0 records';
+      return;
+    }
+
+    empty.style.display = 'none';
+    document.getElementById('record-count-label').textContent = `${data.length} record${data.length !== 1 ? 's' : ''}`;
+
+    tbody.innerHTML = data.map((e, i) => {
+      const dt = new Date(e.datetime);
+      const dateStr = dt.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+      const timeStr = dt.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+      const badge = e.status === 'Completed'
+        ? `<span class="badge badge-completed">Completed</span>`
+        : `<span class="badge badge-pending">Pending</span>`;
+      return `<tr style="animation-delay:${i * 0.04}s">
+        <td class="col-datetime">${dateStr}<br><span style="font-size:10px">${timeStr}</span></td>
+        <td class="col-type" style="font-weight:600">${e.client || '—'}</td>
+        <td class="col-remarks" style="font-weight:600;color:var(--accent2)">${e.regno || '—'}</td>
+        <td class="col-remarks">${e.folio || '—'}</td>
+        <td class="col-remarks">${e.amc || '—'}</td>
+        <td class="col-remarks">${e.pan || '—'}</td>
+        <td class="col-type">${e.type}</td>
+        <td class="col-remarks">${e.tat || '—'}</td>
+        <td class="col-remarks">${e.rm || '—'}</td>
+        <td>${e.mode === 'Physical' ? '<span class="badge" style="background:rgba(217,119,6,0.1);color:#d97706;border:1px solid rgba(217,119,6,0.25)">📄 Physical</span>' : e.mode === 'Digital' ? '<span class="badge" style="background:rgba(13,148,136,0.1);color:#0d9488;border:1px solid rgba(13,148,136,0.25)">💻 Digital</span>' : '—'}</td>
+        <td>${badge}</td>
+        <td>${e.docs && e.docs.length ? `<span style="font-size:11px;color:var(--accent)">📎 ${e.docs.length} file${e.docs.length>1?'s':''}</span> <button class="doc-btn" onclick="viewDocs('${e.id}')">View</button>` : '—'}</td>
+        <td class="col-remarks" title="${e.details || ''}">${e.details || '—'}</td>
+        <td class="col-remarks" title="${e.remarks}">${e.remarks || '—'}</td>
+        <td class="col-remarks">
+          <span style="font-weight:600;color:var(--text)">${e.enteredBy || '—'}</span>
+          ${e.enteredAt ? `<br><span style="font-size:10px;color:var(--muted)">${new Date(e.enteredAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</span>` : ''}
+        </td>
+        <td class="col-remarks">
+          ${e.editedBy ? `<span style="font-weight:600;color:var(--accent2)">${e.editedBy}</span><br><span style="font-size:10px;color:var(--muted)">${new Date(e.editedAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</span>` : '<span style="color:var(--muted)">—</span>'}
+        </td>
+        <td>
+          ${currentUser && currentUser.role === 'admin' ? `<div class="actions">
+            <button class="action-btn" onclick="editEntry('${e.id}')">Edit</button>
+            <button class="action-btn del" onclick="deleteEntry('${e.id}')">Del</button>
+          </div>` : '—'}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function updateStats() {
+    const today = new Date().toDateString();
+    document.getElementById('stat-total').textContent = entries.length;
+    document.getElementById('stat-pending').textContent = entries.filter(e => e.status === 'Pending').length;
+    document.getElementById('stat-completed').textContent = entries.filter(e => e.status === 'Completed').length;
+    document.getElementById('stat-today').textContent = entries.filter(e => new Date(e.datetime).toDateString() === today).length;
+  }
+
+  function updateTypeFilter() {
+    const types = [...new Set(entries.map(e => e.type))].sort();
+    const sel = document.getElementById('filter-type');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">All Types</option>' + types.map(t => `<option ${t===cur?'selected':''}>${t}</option>`).join('');
+  }
+
+  function exportCSV() {
+    if (!entries.length) return showToast('Nothing to export.', 'error');
+    const rows = [['Date & Time', 'Client Name', 'Folio No.', 'Reg. No.', 'AMC', 'PAN', 'Type', 'Details', 'TAT (Days)', 'Mode', 'RM Name', 'Status', 'Remarks', 'Entry By', 'Entered At', 'Edited By', 'Edited At']];
+    entries.forEach(e => rows.push([e.datetime, e.client || '', e.folio || '', e.regno || '', e.amc || '', e.pan || '', e.type, e.details || '', e.tat || '', e.mode || '', e.rm || '', e.status, e.remarks, e.enteredBy || '', e.enteredAt || '', e.editedBy || '', e.editedAt || '']));
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = `order-entries-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    showToast('CSV exported!', 'success');
+  }
+
+  let toastTimer;
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+
+  // Drag & drop
+  const uploadZone = document.getElementById('upload-zone');
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+  });
+
+  // Init — load all data from persistent storage
+
+  // ── PASSWORDS (stored per user in window.storage) ────────────
+  // Passwords initially from USERS object; overrides saved in storage
+  let userPasswords = {};
+
+  async function loadPasswords() {
+    for (const u of Object.keys(USERS)) {
+      try {
+        const res = await window.storage.get('pwd_' + u);
+        userPasswords[u] = res ? res.value : USERS[u].password;
+      } catch(e) {
+        userPasswords[u] = USERS[u].password;
+      }
+    }
+  }
+
+  async function savePassword(username, newPwd) {
+    try {
+      await window.storage.set('pwd_' + username, newPwd);
+    } catch(e) {
+      localStorage.setItem('pwd_' + username, newPwd);
+    }
+    userPasswords[username] = newPwd;
+  }
+
+  function openPwdModal() {
+    document.getElementById('pwd-modal-user').textContent = `Logged in as: ${currentUser.username}`;
+    document.getElementById('pwd-current').value = '';
+    document.getElementById('pwd-new').value = '';
+    document.getElementById('pwd-confirm').value = '';
+    document.getElementById('pwd-error').style.display = 'none';
+    document.getElementById('pwd-success').style.display = 'none';
+    document.getElementById('pwd-modal').classList.add('open');
+    setTimeout(() => document.getElementById('pwd-current').focus(), 100);
+  }
+
+  function closePwdModal() {
+    document.getElementById('pwd-modal').classList.remove('open');
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.id === 'pwd-modal') closePwdModal();
+  });
+
+  async function changePassword() {
+    const current = document.getElementById('pwd-current').value;
+    const newPwd  = document.getElementById('pwd-new').value;
+    const confirm = document.getElementById('pwd-confirm').value;
+    const errEl   = document.getElementById('pwd-error');
+    const sucEl   = document.getElementById('pwd-success');
+
+    errEl.style.display = 'none';
+    sucEl.style.display = 'none';
+
+    const storedPwd = userPasswords[currentUser.username] || USERS[currentUser.username].password;
+
+    if (current !== storedPwd) {
+      errEl.textContent = 'Current password is incorrect.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (newPwd.length < 4) {
+      errEl.textContent = 'New password must be at least 4 characters.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (newPwd !== confirm) {
+      errEl.textContent = 'New passwords do not match.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    await savePassword(currentUser.username, newPwd);
+    sucEl.textContent = '✓ Password updated successfully!';
+    sucEl.style.display = 'block';
+    document.getElementById('pwd-current').value = '';
+    document.getElementById('pwd-new').value = '';
+    document.getElementById('pwd-confirm').value = '';
+    setTimeout(() => closePwdModal(), 1800);
+    showToast('Password updated!', 'success');
+  }
+
+  // Override doLogin to check stored passwords
+  const _origDoLogin = doLogin;
+
+  async function initApp() {
+    await loadPasswords();
+    try {
+      const eRes = await window.storage.get('orderEntries');
+      entries = eRes ? JSON.parse(eRes.value) : [];
+    } catch(e) {
+      entries = JSON.parse(localStorage.getItem('orderEntries') || '[]');
+    }
+    try {
+      const otRes = await window.storage.get('masterOrderTypes');
+      masterOrderTypes = otRes ? JSON.parse(otRes.value) : [];
+    } catch(e) {
+      masterOrderTypes = JSON.parse(localStorage.getItem('masterOrderTypes') || '[]');
+    }
+    try {
+      const rmRes = await window.storage.get('masterRMs');
+      masterRMs = rmRes ? JSON.parse(rmRes.value) : [];
+    } catch(e) {
+      masterRMs = JSON.parse(localStorage.getItem('masterRMs') || '[]');
+    }
+    try {
+      const clRes = await window.storage.get('masterClients');
+      masterClients = clRes ? JSON.parse(clRes.value) : [];
+    } catch(e) {
+      masterClients = JSON.parse(localStorage.getItem('masterClients') || '[]');
+    }
+
+    await spLoadEntries();
+    spSetDefaultDatetime();
+    spGenRegNo();
+    spRenderTable();
+    initSpDragDrop();
+    genRegNo();
+    const todayStr = new Date().toISOString().slice(0,10);
+    if(document.getElementById('rpt-daily-date')) document.getElementById('rpt-daily-date').value = todayStr;
+    if(document.getElementById('rpt-from')) document.getElementById('rpt-from').value = todayStr;
+    if(document.getElementById('rpt-to')) document.getElementById('rpt-to').value = todayStr;
+    updateTypeFilter();
+    renderTable();
+    updateStats();
+    sortBy('datetime');
+  }
+
+  initApp();
+
+
+  // AUTH
+  const USERS = {
+    'ARCHANAVARADKAR': { password: 'AV@123',  role: 'admin', label: 'Admin' },
+    'ShrutiK':         { password: 'SK@123',  role: 'entry', label: 'Entry User' },
+    'NeetaKalawant':   { password: 'NAK@123', role: 'admin', label: 'Admin' },
+    'PallaviPandit':   { password: 'PP@123',  role: 'admin', label: 'Admin' }
+  };
+
+  function doLogin() {
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value;
+    const err = document.getElementById('login-error');
+
+    const storedPwd = userPasswords[u] || (USERS[u] ? USERS[u].password : null);
+    if (USERS[u] && storedPwd === p) {
+      currentUser = { username: u, ...USERS[u] };
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'flex';
+      // Show user info in header
+      document.getElementById('user-info').innerHTML = `
+        <span style="font-size:12px;color:var(--text);font-weight:600">${u}</span>
+        <span class="login-role-badge">${currentUser.label}</span>
+        <button class="settings-btn" onclick="openPwdModal()">⚙ Change Password</button>
+        <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+      `;
+      err.style.display = 'none';
+      applyRoleUI();
+    } else {
+      err.style.display = 'block';
+      document.getElementById('login-pass').value = '';
+    }
+  }
+
+  function applyRoleUI() {
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    // Show/hide the entry log panel for entry users
+    document.querySelector('.table-panel').style.display = isAdmin ? 'block' : 'none';
+    // Show/hide stats bar
+    document.querySelector('.stats-bar').style.display = isAdmin ? 'flex' : 'none';
+    // Entry users: hide edit/delete in table (handled in renderTable)
+    renderTable();
+  }
+
+  function doLogout() {
+    currentUser = null;
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app-screen').style.display = 'none';
+  }
+
+
+
+  // ── FORGOT PASSWORD ──────────────────────────────────────────
+  function showForgotPanel() {
+    document.getElementById('login-main').classList.add('hidden');
+    document.getElementById('forgot-panel').classList.add('active');
+    document.getElementById('login-subtitle').textContent = 'Password Recovery';
+    document.getElementById('forgot-user').value = '';
+    document.getElementById('forgot-hint-area').innerHTML = '';
+    setTimeout(() => document.getElementById('forgot-user').focus(), 100);
+  }
+
+  function showLoginPanel() {
+    document.getElementById('login-main').classList.remove('hidden');
+    document.getElementById('forgot-panel').classList.remove('active');
+    document.getElementById('login-subtitle').textContent = 'Please sign in to continue';
+    document.getElementById('forgot-hint-area').innerHTML = '';
+  }
+
+  function maskPassword(pwd) {
+    if (!pwd) return '—';
+    if (pwd.length <= 3) return pwd[0] + '***';
+    return pwd[0] + '*'.repeat(pwd.length - 2) + pwd[pwd.length - 1];
+  }
+
+  function lookupHint() {
+    const u = document.getElementById('forgot-user').value.trim();
+    const area = document.getElementById('forgot-hint-area');
+
+    if (!u) {
+      area.innerHTML = '<div class="hint-box" style="color:#e55b5b;background:rgba(229,91,91,0.06);border-color:rgba(229,91,91,0.2)">Please enter your username.</div>';
+      return;
+    }
+
+    if (!USERS[u]) {
+      area.innerHTML = '<div class="hint-box" style="color:#e55b5b;background:rgba(229,91,91,0.06);border-color:rgba(229,91,91,0.2)">Username not found. Please check and try again.</div>';
+      return;
+    }
+
+    const pwd = userPasswords[u] || USERS[u].password;
+    const role = USERS[u].label;
+
+    area.innerHTML = `
+      <div class="hint-box">
+        <div style="font-weight:700;color:var(--accent);margin-bottom:10px">👤 Account Found</div>
+        <div class="hint-user-row">
+          <span class="hint-name">Username</span>
+          <span class="hint-hint">${u}</span>
+        </div>
+        <div class="hint-user-row">
+          <span class="hint-name">Role</span>
+          <span class="hint-hint">${role}</span>
+        </div>
+        <div class="hint-user-row">
+          <span class="hint-name">Password Hint</span>
+          <span class="hint-hint">${maskPassword(pwd)}</span>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted)">
+          Contact your Admin if you need a full reset.
+        </div>
+      </div>`;
+  }
+
+  // ── NAVIGATION ──────────────────────────────────────────────
+
+  function toggleSidebarGroup(group) {
+    const header = document.getElementById('group-' + group);
+    const dropdown = document.getElementById('dropdown-' + group);
+    const isOpen = dropdown.classList.contains('open');
+    header.classList.toggle('open', !isOpen);
+    dropdown.classList.toggle('open', !isOpen);
+  }
+
+  // Auto-open group when a child item is navigated to
+  const groupMap = {
+    'master-ordertype': 'master', 'master-rm': 'master', 'master-client': 'master',
+    'report-daily': 'reports', 'report-status': 'reports', 'report-rm': 'reports',
+    'report-amc': 'reports', 'report-daterange': 'reports',
+    'sp-report-daily': 'sp-reports', 'sp-report-status': 'sp-reports',
+    'sp-report-rm': 'sp-reports', 'sp-report-product': 'sp-reports', 'sp-report-daterange': 'sp-reports'
+  };
+
+  function showPage(id) {
+    document.querySelectorAll('.page-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    const panel = document.getElementById('page-' + id);
+    const nav = document.getElementById('nav-' + id);
+    if (panel) panel.classList.add('active');
+    if (nav) nav.classList.add('active');
+    // Auto-open parent group
+    if (groupMap[id]) {
+      document.getElementById('group-' + groupMap[id]).classList.add('open');
+      document.getElementById('dropdown-' + groupMap[id]).classList.add('open');
+    }
+    // Refresh dynamic content
+    if (id === 'master-ordertype') renderOrderTypeMaster();
+    if (id === 'master-rm') renderRMMaster();
+    if (id === 'master-client') renderClientMaster();
+    if (id === 'report-rm') populateRMFilter();
+    if (id === 'report-amc') populateAMCFilter();
+    if (id === 'sp-report-rm') spPopulateRMFilter();
+    if (id.startsWith('sp-report')) {
+      const todayStr = new Date().toISOString().slice(0,10);
+      const daily = document.getElementById('sp-rpt-daily-date');
+      const from = document.getElementById('sp-rpt-from');
+      const to = document.getElementById('sp-rpt-to');
+      if (daily && !daily.value) daily.value = todayStr;
+      if (from && !from.value) from.value = todayStr;
+      if (to && !to.value) to.value = todayStr;
+    }
+  }
+
+  // ── MASTER DATA ──────────────────────────────────────────────
+  let masterOrderTypes = [];
+  let masterRMs = [];
+  let masterClients = [];
+
+  async function saveMasters() {
+    try {
+      await window.storage.set('masterOrderTypes', JSON.stringify(masterOrderTypes));
+      await window.storage.set('masterRMs', JSON.stringify(masterRMs));
+      await window.storage.set('masterClients', JSON.stringify(masterClients));
+    } catch(e) {
+      localStorage.setItem('masterOrderTypes', JSON.stringify(masterOrderTypes));
+      localStorage.setItem('masterRMs', JSON.stringify(masterRMs));
+      localStorage.setItem('masterClients', JSON.stringify(masterClients));
+    }
+  }
+
+  function addOrderType() {
+    const val = document.getElementById('new-ordertype').value.trim();
+    if (!val) return;
+    if (!masterOrderTypes.includes(val)) { masterOrderTypes.push(val); saveMasters(); }
+    document.getElementById('new-ordertype').value = '';
+    renderOrderTypeMaster();
+  }
+
+  function renderOrderTypeMaster() {
+    const list = document.getElementById('ordertype-list');
+    if (!list) return;
+    const allTypes = [
+      'Change of Broker','Change of Bank','Transmission','Folio Consolidation',
+      'Contact Details Updation','Minor Attains Major','CKYC Individuals',
+      'KYC NRI','KYC Non Individuals','Ultimate Beneficiary Owner (UBO)',
+      'Non Profit Organization (NPO)','Name Change Request',
+      ...masterOrderTypes
+    ];
+    list.innerHTML = allTypes.map((t,i) => `
+      <div class="master-list-item">
+        <span>${i+1}. ${t}</span>
+        ${i >= 12 ? `<button class="item-del" onclick="delOrderType(${i-12})">Remove</button>` : '<span style="font-size:10px;color:var(--muted)">Default</span>'}
+      </div>`).join('');
+  }
+
+  function delOrderType(i) {
+    masterOrderTypes.splice(i, 1); saveMasters(); renderOrderTypeMaster();
+  }
+
+  function addRM() {
+    const name = document.getElementById('new-rm').value.trim();
+    const euin = document.getElementById('new-rm-euin').value.trim().toUpperCase();
+    if (!name) return showToast('Please enter RM name.', 'error');
+    const exists = masterRMs.some(r => (typeof r === 'object' ? r.name : r) === name);
+    if (!exists) { masterRMs.push({ name, euin }); saveMasters(); }
+    document.getElementById('new-rm').value = '';
+    document.getElementById('new-rm-euin').value = '';
+    renderRMMaster();
+  }
+
+  // Unified RM list: all RMs stored in allRMsList (default + custom merged)
+  const defaultRMNames = [
+    'Aarti Athavale','Ajinkya Agashe','Ashish Oza','Devesh Rao',
+    'Kunal Kiwalkar','Manish Chakradeo','Mukta Palsule','Neeta Ranade',
+    'Parth Karmarkar','Prajakta Phadke','Rishikesh Dandekar','Saurabh Joshi',
+    'Sayali Shekatkar','Shrinivas Joshi','Siddha Maru','Sumit Tambole',
+    'Tanvi Karwande','Vaishnavi More','Vedant Natu','Vikram Dharap','Yash Kate'
+  ];
+
+  // allRMsList merges defaults with any saved edits from masterRMs
+  function getAllRMs() {
+    // masterRMs can have overrides for default RMs keyed by name
+    const overrides = {};
+    masterRMs.forEach(r => {
+      const obj = typeof r === 'object' ? r : { name: r, euin: '' };
+      overrides[obj.name] = obj;
+    });
+    const defaults = defaultRMNames.map(name => overrides[name] ? overrides[name] : { name, euin: '', isDefault: true });
+    const customs = masterRMs
+      .map(r => typeof r === 'object' ? r : { name: r, euin: '' })
+      .filter(r => !defaultRMNames.includes(r.name));
+    return [...defaults, ...customs];
+  }
+
+  let editingRMIdx = null;
+
+  function renderRMMaster() {
+    const list = document.getElementById('rm-list');
+    if (!list) return;
+    const allRMs = getAllRMs();
+
+    list.innerHTML = `
+      <div class="master-list-item" style="background:var(--surface2);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">
+        <span style="flex:0 0 30px">#</span>
+        <span style="flex:1">RM Name</span>
+        <span style="flex:0 0 160px">EUIN</span>
+        <span style="flex:0 0 140px">Actions</span>
+      </div>` +
+    allRMs.map((r, i) => {
+      if (editingRMIdx === i) {
+        return `
+        <div class="master-list-item" style="background:rgba(13,148,136,0.05);">
+          <span style="flex:0 0 30px;color:var(--muted)">${i+1}</span>
+          <input id="edit-rm-name" value="${r.name}" style="flex:1;padding:6px 10px;border:1.5px solid var(--accent);border-radius:7px;font-family:'Space Grotesk',sans-serif;font-size:13px;background:var(--surface);color:var(--text);outline:none">
+          <input id="edit-rm-euin" value="${r.euin||''}" placeholder="EUIN…" style="flex:0 0 150px;padding:6px 10px;border:1.5px solid var(--accent);border-radius:7px;font-family:'Space Grotesk',sans-serif;font-size:13px;background:var(--surface);color:var(--text);outline:none;text-transform:uppercase">
+          <span style="flex:0 0 140px;display:flex;gap:6px">
+            <button class="btn-add" style="padding:5px 14px;font-size:11px" onclick="saveRMEdit(${i})">✓ Save</button>
+            <button class="item-del" style="border-color:var(--muted);color:var(--muted)" onclick="cancelRMEdit()">✕</button>
+          </span>
+        </div>`;
+      }
+      return `
+      <div class="master-list-item">
+        <span style="flex:0 0 30px;color:var(--muted)">${i+1}</span>
+        <span style="flex:1;font-weight:600">${r.name}</span>
+        <span style="flex:0 0 160px;color:var(--accent2);font-weight:600;letter-spacing:0.5px">${r.euin || '<span style="color:var(--muted);font-weight:400;font-size:12px">Not set</span>'}</span>
+        <span style="flex:0 0 140px;display:flex;gap:6px;align-items:center">
+          <button class="action-btn" onclick="startRMEdit(${i})">Edit</button>
+          ${!r.isDefault ? `<button class="item-del" onclick="delRM('${r.name.replace(/'/g,"\'")}')">Remove</button>` : ''}
+        </span>
+      </div>`;
+    }).join('');
+    list.style.display = 'block';
+  }
+
+  function startRMEdit(idx) {
+    editingRMIdx = idx;
+    renderRMMaster();
+    setTimeout(() => { const el = document.getElementById('edit-rm-name'); if(el) el.focus(); }, 50);
+  }
+
+  function saveRMEdit(idx) {
+    const name = document.getElementById('edit-rm-name').value.trim();
+    const euin = document.getElementById('edit-rm-euin').value.trim().toUpperCase();
+    if (!name) return showToast('Name cannot be empty.', 'error');
+    // Save/update in masterRMs — overrides default or updates custom
+    const existingIdx = masterRMs.findIndex(r => (typeof r === 'object' ? r.name : r) === getAllRMs()[idx].name);
+    if (existingIdx >= 0) {
+      masterRMs[existingIdx] = { name, euin };
+    } else {
+      masterRMs.push({ name, euin });
+    }
+    saveMasters();
+    editingRMIdx = null;
+    renderRMMaster();
+    showToast('RM updated successfully!', 'success');
+  }
+
+  function cancelRMEdit() {
+    editingRMIdx = null;
+    renderRMMaster();
+  }
+
+  function delRM(name) { masterRMs = masterRMs.filter(r => (typeof r === 'object' ? r.name : r) !== name); saveMasters(); renderRMMaster(); showToast('RM removed.', 'error'); }
+
+  function addClient() {
+    const name = document.getElementById('new-client').value.trim();
+    const pan = document.getElementById('new-client-pan').value.trim().toUpperCase();
+    if (!name) return showToast('Please enter client name.', 'error');
+    const exists = masterClients.some(c => (typeof c === 'object' ? c.name : c) === name);
+    if (!exists) { masterClients.push({ name, pan }); saveMasters(); }
+    document.getElementById('new-client').value = '';
+    document.getElementById('new-client-pan').value = '';
+    renderClientMaster();
+  }
+
+  function renderClientMaster() {
+    const list = document.getElementById('client-master-list');
+    if (!list) return;
+    // Merge master clients with entry clients
+    const masterClientNames = masterClients.map(c => typeof c === 'object' ? c.name : c);
+    const entryClients = [...new Set(entries.map(e => e.client).filter(Boolean))];
+    // Build combined list: master clients (with PAN), then entry-only clients
+    const masterObjs = masterClients.map(c => typeof c === 'object' ? c : {name:c, pan:''});
+    const entryOnlyClients = entryClients
+      .filter(name => !masterClientNames.includes(name))
+      .map(name => {
+        const entry = entries.find(e => e.client === name);
+        return { name, pan: entry ? (entry.pan || '') : '', fromEntry: true };
+      });
+    const allClients = [...masterObjs, ...entryOnlyClients].sort((a,b) => a.name.localeCompare(b.name));
+    if (!allClients.length) {
+      list.innerHTML = '<div style="padding:20px;color:var(--muted);font-size:13px;text-align:center">No clients yet.</div>';
+      return;
+    }
+    list.innerHTML = `
+      <div class="master-list-item" style="background:var(--surface2);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">
+        <span style="flex:0 0 30px">#</span>
+        <span style="flex:1">Client Name</span>
+        <span style="flex:0 0 140px">PAN</span>
+        <span style="flex:0 0 100px">Source</span>
+      </div>` +
+    allClients.map((c,i) => `
+      <div class="master-list-item">
+        <span style="flex:0 0 30px;color:var(--muted)">${i+1}</span>
+        <span style="flex:1;font-weight:600">${c.name}</span>
+        <span style="flex:0 0 140px;color:var(--accent2);font-weight:600;letter-spacing:1px">${c.pan || '<span style="color:var(--muted);font-weight:400">—</span>'}</span>
+        <span style="flex:0 0 100px">
+          ${c.fromEntry ? '<span style="font-size:10px;color:var(--muted)">From Entry</span>' : `<button class="item-del" onclick="delClient('${c.name.replace(/'/g,"\'")}')">Remove</button>`}
+        </span>
+      </div>`).join('');
+  }
+
+  function delClient(name) {
+    masterClients = masterClients.filter(c => c !== name); saveMasters(); renderClientMaster();
+  }
+
+  // ── REPORT HELPERS ───────────────────────────────────────────
+  function reportTableHTML(data) {
+    if (!data.length) return '<div style="padding:24px;text-align:center;color:var(--muted)">No records found.</div>';
+    return `<thead><tr style="background:#f0faf9">
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Date</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Client</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Reg No</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">AMC</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Type</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">RM</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Status</th>
+    </tr></thead><tbody>${data.map(e => {
+      const d = new Date(e.datetime);
+      const badge = e.status === 'Completed'
+        ? '<span style="color:#0d9488;font-weight:700">✅ Completed</span>'
+        : '<span style="color:#d97706;font-weight:700">⏳ Pending</span>';
+      return `<tr style="border-bottom:1px solid #e8d9c5">
+        <td style="padding:9px 12px">${d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td>
+        <td style="padding:9px 12px;font-weight:600">${e.client||'—'}</td>
+        <td style="padding:9px 12px;color:#0d9488;font-weight:600">${e.regno||'—'}</td>
+        <td style="padding:9px 12px">${e.amc||'—'}</td>
+        <td style="padding:9px 12px">${e.type||'—'}</td>
+        <td style="padding:9px 12px">${e.rm||'—'}</td>
+        <td style="padding:9px 12px">${badge}</td>
+      </tr>`;
+    }).join('')}</tbody>`;
+  }
+
+  function summaryHTML(data) {
+    const total = data.length;
+    const pending = data.filter(e => e.status === 'Pending').length;
+    const completed = data.filter(e => e.status === 'Completed').length;
+    return `
+      <div class="report-sum-item"><span>Total</span><span style="color:var(--text)">${total}</span></div>
+      <div class="report-sum-item"><span>Pending</span><span style="color:var(--pending)">${pending}</span></div>
+      <div class="report-sum-item"><span>Completed</span><span style="color:var(--completed)">${completed}</span></div>`;
+  }
+
+  let lastReportData = [];
+
+  function runDailyReport() {
+    const date = document.getElementById('rpt-daily-date').value;
+    const data = date ? entries.filter(e => e.datetime && e.datetime.startsWith(date)) : entries;
+    lastReportData = data;
+    document.getElementById('rpt-daily-summary').innerHTML = summaryHTML(data);
+    document.getElementById('rpt-daily-table').innerHTML = reportTableHTML(data);
+    document.getElementById('rpt-daily-results').style.display = 'block';
+  }
+
+  function runStatusReport() {
+    const status = document.getElementById('rpt-status-val').value;
+    const data = status ? entries.filter(e => e.status === status) : entries;
+    lastReportData = data;
+    document.getElementById('rpt-status-summary').innerHTML = summaryHTML(data);
+    document.getElementById('rpt-status-table').innerHTML = reportTableHTML(data);
+    document.getElementById('rpt-status-results').style.display = 'block';
+  }
+
+  function runRMReport() {
+    const rm = document.getElementById('rpt-rm-val').value;
+    const data = rm ? entries.filter(e => e.rm === rm) : entries;
+    lastReportData = data;
+    document.getElementById('rpt-rm-summary').innerHTML = summaryHTML(data);
+    document.getElementById('rpt-rm-table').innerHTML = reportTableHTML(data);
+    document.getElementById('rpt-rm-results').style.display = 'block';
+  }
+
+  function runAMCReport() {
+    const amc = document.getElementById('rpt-amc-val').value;
+    const data = amc ? entries.filter(e => e.amc === amc) : entries;
+    lastReportData = data;
+    document.getElementById('rpt-amc-summary').innerHTML = summaryHTML(data);
+    document.getElementById('rpt-amc-table').innerHTML = reportTableHTML(data);
+    document.getElementById('rpt-amc-results').style.display = 'block';
+  }
+
+  function runDateRangeReport() {
+    const from = document.getElementById('rpt-from').value;
+    const to = document.getElementById('rpt-to').value;
+    const data = entries.filter(e => {
+      if (!e.datetime) return false;
+      const d = e.datetime.slice(0,10);
+      return (!from || d >= from) && (!to || d <= to);
+    });
+    lastReportData = data;
+    document.getElementById('rpt-daterange-summary').innerHTML = summaryHTML(data);
+    document.getElementById('rpt-daterange-table').innerHTML = reportTableHTML(data);
+    document.getElementById('rpt-daterange-results').style.display = 'block';
+  }
+
+  function populateRMFilter() {
+    const sel = document.getElementById('rpt-rm-val');
+    if (!sel) return;
+    const rms = [...new Set(entries.map(e => e.rm).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">All RMs</option>' + rms.map(r => `<option>${r}</option>`).join('');
+  }
+
+  function populateAMCFilter() {
+    const sel = document.getElementById('rpt-amc-val');
+    if (!sel) return;
+    const amcs = [...new Set(entries.map(e => e.amc).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">All AMCs</option>' + amcs.map(a => `<option>${a}</option>`).join('');
+  }
+
+  function exportReportCSV(type) {
+    if (!lastReportData.length) return showToast('No data to export.', 'error');
+    const rows = [['Date','Client','Reg No','AMC','Type','RM','Status']];
+    lastReportData.forEach(e => rows.push([
+      e.datetime ? new Date(e.datetime).toLocaleDateString('en-IN') : '',
+      e.client||'', e.regno||'', e.amc||'', e.type||'', e.rm||'', e.status||''
+    ]));
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = `report-${type}-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    showToast('Report exported!', 'success');
+  }
+
+
+  // ══════════════════════════════════════════════════════════════
+  // SPECIALITY ENTRY LOG
+  // ══════════════════════════════════════════════════════════════
+  let spEntries = [];
+  let spEditingId = null;
+  let spPendingDocs = [];
+
+  async function spLoadEntries() {
+    try {
+      const res = await window.storage.get('spEntries');
+      spEntries = res ? JSON.parse(res.value) : [];
+    } catch(e) {
+      spEntries = JSON.parse(localStorage.getItem('spEntries') || '[]');
+    }
+  }
+
+  async function spSave() {
+    try {
+      await window.storage.set('spEntries', JSON.stringify(spEntries));
+    } catch(e) {
+      localStorage.setItem('spEntries', JSON.stringify(spEntries));
+    }
+  }
+
+  function spGenRegNo() {
+    const now = new Date();
+    const yy = String(now.getFullYear()).slice(2);
+    const mm = String(now.getMonth()+1).padStart(2,'0');
+    const dd = String(now.getDate()).padStart(2,'0');
+    const seq = String(spEntries.length + 1).padStart(4,'0');
+    const rand = Math.random().toString(36).slice(2,5).toUpperCase();
+    const regno = `SPL-${yy}${mm}${dd}-${seq}-${rand}`;
+    document.getElementById('sp-regno').value = regno;
+    return regno;
+  }
+
+  function spSetDefaultDatetime() {
+    const now = new Date();
+    document.getElementById('sp-date').value = now.toISOString().slice(0,10);
+    document.getElementById('sp-time').value = now.toTimeString().slice(0,5);
+  }
+
+  function spHandleFiles(files) {
+    Array.from(files).forEach(file => {
+      if (file.size > 5 * 1024 * 1024) { showToast(`${file.name} exceeds 5MB limit.`, 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        spPendingDocs.push({ name: file.name, size: file.size, data: e.target.result, type: file.type });
+        spRenderFileList();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('sp-upload').value = '';
+  }
+
+  function spRenderFileList() {
+    const list = document.getElementById('sp-file-list');
+    list.innerHTML = spPendingDocs.map((f, i) => `
+      <div class="file-item">
+        <span class="file-item-name" title="${f.name}">📄 ${f.name}</span>
+        <span class="file-item-size">${(f.size/1024).toFixed(1)}KB</span>
+        <button class="file-remove" onclick="spRemoveFile(${i})">✕</button>
+      </div>`).join('');
+  }
+
+  function spRemoveFile(idx) { spPendingDocs.splice(idx,1); spRenderFileList(); }
+
+  function spViewDocs(id) {
+    const entry = spEntries.find(e => e.id === id);
+    if (!entry || !entry.docs || !entry.docs.length) return;
+    // Build preview modal inline
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(28,43,42,0.7);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fff;border-radius:16px;padding:28px;max-width:700px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2)';
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;color:#1c2b2a">📎 Documents — ${entry.client || entry.regno}</div>
+        <button onclick="this.closest('div[style*=fixed]').remove()" style="background:none;border:1px solid #e8d9c5;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px;color:#8a9e9c">✕ Close</button>
+      </div>
+      ${entry.docs.map((d, i) => `
+        <div style="border:1px solid #e8d9c5;border-radius:10px;padding:14px;margin-bottom:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <span style="font-weight:700;color:#1c2b2a;font-size:13px">📄 ${d.name}</span>
+            <div style="display:flex;gap:8px">
+              <a href="${d.data}" download="${d.name}" style="background:#0d9488;color:#fff;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none">⬇ Download</a>
+            </div>
+          </div>
+          ${d.type && d.type.startsWith('image/') ? `<img src="${d.data}" style="max-width:100%;border-radius:8px;margin-top:4px">` : ''}
+          ${d.type === 'application/pdf' ? `<iframe src="${d.data}" style="width:100%;height:400px;border:none;border-radius:8px;margin-top:4px"></iframe>` : ''}
+          ${!d.type || (!d.type.startsWith('image/') && d.type !== 'application/pdf') ? `<div style="color:#8a9e9c;font-size:12px;margin-top:6px">Preview not available for this file type. Use Download to open.</div>` : ''}
+        </div>`).join('')}`;
+    overlay.appendChild(box);
+    overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+  }
+
+  async function spSubmitEntry() {
+    const fDate = document.getElementById('sp-date').value;
+    const fTime = document.getElementById('sp-time').value;
+    const dt = fDate && fTime ? fDate + 'T' + fTime : fDate;
+    const regno = document.getElementById('sp-regno').value.trim();
+    const client = document.getElementById('sp-client').value.trim();
+    const pan = document.getElementById('sp-pan').value.trim().toUpperCase();
+    const product = document.getElementById('sp-product').value;
+    const producttype = document.getElementById('sp-producttype').value;
+    const ordertype = document.getElementById('sp-ordertype').value;
+    const details = document.getElementById('sp-details').value.trim();
+    const rm = document.getElementById('sp-rm').value;
+    const mode = document.getElementById('sp-mode').value;
+    const status = document.getElementById('sp-status').value;
+    const remarks = document.getElementById('sp-remarks').value.trim();
+    const docs = [...spPendingDocs];
+
+    if (!fDate) return showToast('Please select a date.', 'error');
+    if (!fTime) return showToast('Please select a time.', 'error');
+    if (!client) return showToast('Please enter a client name.', 'error');
+    if (!product) return showToast('Please select a product.', 'error');
+    if (!ordertype) return showToast('Please select an order type.', 'error');
+
+    if (spEditingId) {
+      const idx = spEntries.findIndex(e => e.id === spEditingId);
+      if (idx !== -1) {
+        spEntries[idx] = { ...spEntries[idx], datetime: dt, client, pan, product, producttype, ordertype, details, rm, mode, status, remarks, docs: [...(spEntries[idx].docs||[]), ...docs], editedBy: currentUser ? currentUser.username : '—', editedAt: new Date().toISOString() };
+        showToast('Speciality entry updated.', 'info');
+      }
+      spPendingDocs = []; spRenderFileList(); spCancelEdit();
+    } else {
+      spEntries.unshift({ id: 'sp_' + Date.now().toString(36), datetime: dt, regno, client, pan, product, producttype, ordertype, details, rm, mode, status, remarks, docs, enteredBy: currentUser ? currentUser.username : '—', enteredAt: new Date().toISOString(), editedBy: null, editedAt: null });
+      showToast('Speciality entry logged!', 'success');
+      spPendingDocs = []; spRenderFileList(); spResetForm(); spSetDefaultDatetime(); spGenRegNo();
+    }
+
+    await spSave();
+    spRenderTable();
+  }
+
+  function spResetForm() {
+    ['sp-client','sp-pan','sp-details','sp-remarks'].forEach(id => document.getElementById(id).value = '');
+    ['sp-product','sp-producttype','sp-ordertype','sp-rm','sp-mode'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('sp-status').value = 'Pending';
+  }
+
+  function spEditEntry(id) {
+    const e = spEntries.find(x => x.id === id);
+    if (!e) return;
+    spEditingId = id;
+    const ep = e.datetime ? e.datetime.split('T') : ['',''];
+    document.getElementById('sp-date').value = ep[0] || '';
+    document.getElementById('sp-time').value = ep[1] ? ep[1].slice(0,5) : '';
+    document.getElementById('sp-client').value = e.client || '';
+    document.getElementById('sp-pan').value = e.pan || '';
+    document.getElementById('sp-product').value = e.product || '';
+    document.getElementById('sp-producttype').value = e.producttype || '';
+    document.getElementById('sp-ordertype').value = e.ordertype || '';
+    document.getElementById('sp-details').value = e.details || '';
+    document.getElementById('sp-rm').value = e.rm || '';
+    document.getElementById('sp-mode').value = e.mode || '';
+    document.getElementById('sp-status').value = e.status || 'Pending';
+    document.getElementById('sp-remarks').value = e.remarks || '';
+    document.getElementById('sp-regno').value = e.regno || '';
+    document.getElementById('sp-submit-btn').textContent = 'Save Changes';
+    document.getElementById('sp-submit-btn').className = 'btn btn-edit-save full-width';
+    document.getElementById('sp-cancel-btn').style.display = 'block';
+    document.getElementById('sp-card-header').textContent = '✎ Edit Speciality Entry';
+    document.getElementById('sp-card-header').classList.add('edit-mode');
+    document.getElementById('sp-form-card').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function spCancelEdit() {
+    spEditingId = null;
+    spResetForm(); spSetDefaultDatetime(); spGenRegNo();
+    document.getElementById('sp-submit-btn').textContent = 'Log Speciality Entry';
+    document.getElementById('sp-submit-btn').className = 'btn btn-primary full-width';
+    document.getElementById('sp-cancel-btn').style.display = 'none';
+    document.getElementById('sp-card-header').innerHTML = '<span>⭐</span> New Speciality Entry';
+    document.getElementById('sp-card-header').classList.remove('edit-mode');
+  }
+
+  function spDeleteEntry(id) {
+    if (!confirm('Delete this speciality entry?')) return;
+    spEntries = spEntries.filter(e => e.id !== id);
+    spSave(); spRenderTable(); showToast('Entry deleted.', 'error');
+  }
+
+  function spRenderTable() {
+    const search = (document.getElementById('sp-search')?.value || '').toLowerCase();
+    const filterStatus = document.getElementById('sp-filter-status')?.value || '';
+    const filterProduct = document.getElementById('sp-filter-product')?.value || '';
+
+    let data = spEntries.filter(e => {
+      const matchSearch = !search ||
+        (e.client||'').toLowerCase().includes(search) ||
+        (e.product||'').toLowerCase().includes(search) ||
+        (e.ordertype||'').toLowerCase().includes(search) ||
+        (e.rm||'').toLowerCase().includes(search) ||
+        (e.regno||'').toLowerCase().includes(search);
+      const matchStatus = !filterStatus || e.status === filterStatus;
+      const matchProduct = !filterProduct || e.product === filterProduct;
+      return matchSearch && matchStatus && matchProduct;
+    });
+
+    const tbody = document.getElementById('sp-table-body');
+    const empty = document.getElementById('sp-empty-state');
+    if (!tbody) return;
+
+    if (data.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      document.getElementById('sp-record-count').textContent = '0 records';
+      return;
+    }
+
+    empty.style.display = 'none';
+    document.getElementById('sp-record-count').textContent = `${data.length} record${data.length !== 1 ? 's' : ''}`;
+
+    tbody.innerHTML = data.map((e, i) => {
+      const dt = new Date(e.datetime);
+      const dateStr = dt.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+      const timeStr = dt.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+      const badge = e.status === 'Completed'
+        ? '<span class="badge badge-completed">Completed</span>'
+        : '<span class="badge badge-pending">Pending</span>';
+      const modeBadge = e.mode === 'Physical'
+        ? '<span class="badge" style="background:rgba(217,119,6,0.1);color:#d97706;border:1px solid rgba(217,119,6,0.25)">📄 Physical</span>'
+        : e.mode === 'Digital'
+        ? '<span class="badge" style="background:rgba(13,148,136,0.1);color:#0d9488;border:1px solid rgba(13,148,136,0.25)">💻 Digital</span>'
+        : '—';
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      return `<tr style="animation-delay:${i*0.04}s">
+        <td class="col-datetime">${dateStr}<br><span style="font-size:10px">${timeStr}</span></td>
+        <td class="col-remarks" style="font-weight:600;color:var(--accent2)">${e.regno||'—'}</td>
+        <td class="col-type" style="font-weight:600">${e.client||'—'}</td>
+        <td class="col-remarks">${e.pan||'—'}</td>
+        <td class="col-remarks"><span style="font-weight:600;color:#7c3aed">${e.product||'—'}</span></td>
+        <td class="col-remarks">${e.producttype||'—'}</td>
+        <td class="col-remarks">${e.ordertype||'—'}</td>
+        <td class="col-remarks" title="${e.details||''}">${e.details||'—'}</td>
+        <td class="col-remarks">${e.rm||'—'}</td>
+        <td>${modeBadge}</td>
+        <td>${badge}</td>
+        <td>${e.docs && e.docs.length ? `<button class="doc-btn" onclick="spViewDocs('${e.id}')">📎 ${e.docs.length} file${e.docs.length>1?'s':''}</button>` : '—'}</td>
+        <td class="col-remarks" title="${e.remarks||''}">${e.remarks||'—'}</td>
+        <td class="col-remarks" style="font-size:11px"><span style="font-weight:600">${e.enteredBy||'—'}</span></td>
+        <td>
+          ${isAdmin ? `<div class="actions">
+            <button class="action-btn" onclick="spEditEntry('${e.id}')">Edit</button>
+            <button class="action-btn del" onclick="spDeleteEntry('${e.id}')">Del</button>
+          </div>` : '—'}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function spExportCSV() {
+    if (!spEntries.length) return showToast('Nothing to export.', 'error');
+    const rows = [['Date & Time','Reg No','Client','PAN','Product','Product Type','Order Type','Details','RM','Mode','Status','Remarks','Entry By']];
+    spEntries.forEach(e => rows.push([e.datetime, e.regno||'', e.client||'', e.pan||'', e.product||'', e.producttype||'', e.ordertype||'', e.details||'', e.rm||'', e.mode||'', e.status, e.remarks||'', e.enteredBy||'']));
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = `speciality-entries-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    showToast('CSV exported!', 'success');
+  }
+
+  // Init speciality drag-drop
+  function initSpDragDrop() {
+    const zone = document.getElementById('sp-upload-zone');
+    if (!zone) return;
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); spHandleFiles(e.dataTransfer.files); });
+  }
+
+
+  // ══ SPECIALITY REPORTS ═══════════════════════════════════════
+  let spLastReportData = [];
+
+  function spReportTableHTML(data) {
+    if (!data.length) return '<div style="padding:24px;text-align:center;color:var(--muted)">No records found.</div>';
+    return `<thead><tr style="background:#f0faf9">
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;white-space:nowrap">Date</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Reg No</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Client</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">PAN</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Product</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Product Type</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Order Type</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">RM</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Mode</th>
+      <th style="padding:9px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left">Status</th>
+    </tr></thead><tbody>${data.map(e => {
+      const d = new Date(e.datetime);
+      const dateStr = d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+      const badge = e.status === 'Completed'
+        ? '<span style="color:#0d9488;font-weight:700">✅ Completed</span>'
+        : '<span style="color:#d97706;font-weight:700">⏳ Pending</span>';
+      return `<tr style="border-bottom:1px solid #e8d9c5">
+        <td style="padding:9px 12px;white-space:nowrap">${dateStr}</td>
+        <td style="padding:9px 12px;color:#7c3aed;font-weight:600">${e.regno||'—'}</td>
+        <td style="padding:9px 12px;font-weight:600">${e.client||'—'}</td>
+        <td style="padding:9px 12px">${e.pan||'—'}</td>
+        <td style="padding:9px 12px;color:#7c3aed;font-weight:600">${e.product||'—'}</td>
+        <td style="padding:9px 12px;font-weight:500">${e.producttype||'—'}</td>
+        <td style="padding:9px 12px">${e.ordertype||'—'}</td>
+        <td style="padding:9px 12px">${e.rm||'—'}</td>
+        <td style="padding:9px 12px">${e.mode||'—'}</td>
+        <td style="padding:9px 12px">${badge}</td>
+      </tr>`;
+    }).join('')}</tbody>`;
+  }
+
+  function spSummaryHTML(data) {
+    const total = data.length;
+    const pending = data.filter(e => e.status === 'Pending').length;
+    const completed = data.filter(e => e.status === 'Completed').length;
+    // Product breakdown
+    const products = [...new Set(data.map(e => e.product).filter(Boolean))];
+    const productBreakdown = products.map(p => {
+      const cnt = data.filter(e => e.product === p).length;
+      return `<div class="report-sum-item"><span>${p}</span><span style="color:#7c3aed">${cnt}</span></div>`;
+    }).join('');
+    return `
+      <div class="report-sum-item"><span>Total</span><span style="color:var(--text)">${total}</span></div>
+      <div class="report-sum-item"><span>Pending</span><span style="color:var(--pending)">${pending}</span></div>
+      <div class="report-sum-item"><span>Completed</span><span style="color:var(--completed)">${completed}</span></div>
+      ${productBreakdown}`;
+  }
+
+  function spRunReport(type) {
+    let data = [...spEntries];
+    if (type === 'daily') {
+      const date = document.getElementById('sp-rpt-daily-date').value;
+      if (date) data = data.filter(e => e.datetime && e.datetime.startsWith(date));
+    } else if (type === 'status') {
+      const status = document.getElementById('sp-rpt-status-val').value;
+      if (status) data = data.filter(e => e.status === status);
+    } else if (type === 'rm') {
+      const rm = document.getElementById('sp-rpt-rm-val').value;
+      if (rm) data = data.filter(e => e.rm === rm);
+    } else if (type === 'product') {
+      const product = document.getElementById('sp-rpt-product-val').value;
+      if (product) data = data.filter(e => e.product === product);
+    } else if (type === 'daterange') {
+      const from = document.getElementById('sp-rpt-from').value;
+      const to = document.getElementById('sp-rpt-to').value;
+      data = data.filter(e => {
+        if (!e.datetime) return false;
+        const d = e.datetime.slice(0,10);
+        return (!from || d >= from) && (!to || d <= to);
+      });
+    }
+
+    spLastReportData = data;
+    document.getElementById(`sp-rpt-${type}-summary`).innerHTML = spSummaryHTML(data);
+    document.getElementById(`sp-rpt-${type}-table`).innerHTML = spReportTableHTML(data);
+    document.getElementById(`sp-rpt-${type}-results`).style.display = 'block';
+  }
+
+  function spExportReport(type) {
+    if (!spLastReportData.length) return showToast('No data to export.', 'error');
+    const rows = [['Date','Reg No','Client','PAN','Product','Product Type','Order Type','RM','Mode','Status']];
+    spLastReportData.forEach(e => rows.push([
+      e.datetime ? new Date(e.datetime).toLocaleDateString('en-IN') : '',
+      e.regno||'', e.client||'', e.pan||'', e.product||'', e.producttype||'',
+      e.ordertype||'', e.rm||'', e.mode||'', e.status||''
+    ]));
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = `sp-report-${type}-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    showToast('Report exported!', 'success');
+  }
+
+  function spPopulateRMFilter() {
+    const sel = document.getElementById('sp-rpt-rm-val');
+    if (!sel) return;
+    const rms = [...new Set(spEntries.map(e => e.rm).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">All RMs</option>' + rms.map(r => `<option>${r}</option>`).join('');
+  }
+
+  // Patch showPage to populate SP report filters
+
+
+</script>
+</body>
+</html>
